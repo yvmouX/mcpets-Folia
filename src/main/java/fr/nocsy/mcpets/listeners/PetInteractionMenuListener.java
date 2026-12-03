@@ -14,14 +14,13 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.PPermission;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.data.PetSkin;
@@ -59,12 +58,7 @@ public class PetInteractionMenuListener implements Listener {
     }
 
     public static void skins(final Player p, final Pet pet) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                PetSkin.openInventory(p, pet);
-            }
-        }.runTaskLater(MCPets.getInstance(), 2L);
+        FoliaScheduler.runEntityLater(p, () -> PetSkin.openInventory(p, pet), 2L);
     }
 
     public static void revoke(final Player p, @NotNull final Pet pet) {
@@ -154,21 +148,24 @@ public class PetInteractionMenuListener implements Listener {
                 return;
             }
 
-            final Pet pet = Optional.ofNullable(Pet.getFromLastInteractedWith(p)).orElse(Pet.getFromLastOpInteractedWith(p));
+            final String finalName = name;
+            FoliaScheduler.runEntity(p, () -> {
+                final Pet pet = Optional.ofNullable(Pet.getFromLastInteractedWith(p)).orElse(Pet.getFromLastOpInteractedWith(p));
 
-            if (pet != null && pet.isStillHere()) {
-                boolean stripColor = !p.hasPermission(PPermission.COLOR.getPermission());
+                if (pet != null && pet.isStillHere()) {
+                    boolean stripColor = !p.hasPermission(PPermission.COLOR.getPermission());
 
-                if (name.isEmpty()) {
-                    Language.NICKNAME_NOT_CHANGED.sendMessage(p);
-                    return;
+                    if (finalName.isEmpty()) {
+                        Language.NICKNAME_NOT_CHANGED.sendMessage(p);
+                        return;
+                    }
+                    pet.setDisplayName(finalName, true, stripColor);
+
+                    Language.NICKNAME_CHANGED_SUCCESSFULY.sendMessage(p);
+                } else {
+                    Language.REVOKED_BEFORE_CHANGES.sendMessage(p);
                 }
-                pet.setDisplayName(name, true, stripColor);
-
-                Language.NICKNAME_CHANGED_SUCCESSFULY.sendMessage(p);
-            } else {
-                Language.REVOKED_BEFORE_CHANGES.sendMessage(p);
-            }
+            });
         }
     }
 

@@ -60,6 +60,14 @@ public interface AbstractModeler {
     boolean isFlyingMount(Pet pet, UUID owner);
 
     /**
+     * Resolve a modeler HitBox or proxy entity back to its underlying Bukkit base entity.
+     * Returns {@code entity} unchanged if it is not a modeler HitBox.
+     */
+    default Entity resolveSourceEntity(Entity entity) {
+        return entity;
+    }
+
+    /**
      * Register modeler-specific event listeners (ModelMountEvent, ModelDismountEvent, etc.)
      */
     void registerListeners(JavaPlugin plugin);

@@ -16,7 +16,11 @@ public class VanillaDismountListener implements Listener {
 		if (!(entity instanceof Player))
 			return;
 
-		UUID petUUID = e.getDismounted().getUniqueId();
+		if (MCPets.getModeler() == null)
+			return;
+
+		var dismounted = MCPets.getModeler().resolveSourceEntity(e.getDismounted());
+		UUID petUUID = dismounted.getUniqueId();
 		MCPets.getModeler().handleVanillaDismount(petUUID, entity);
 	}
 }

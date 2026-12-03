@@ -1,8 +1,12 @@
 package fr.nocsy.mcpets.data;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,7 +22,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.event.entity.EntityMountEvent;
 
@@ -31,6 +34,7 @@ import io.lumine.mythic.api.adapters.AbstractLocation;
 import io.lumine.mythic.api.exceptions.InvalidMobTypeException;
 
 import fr.nocsy.mcpets.MCPets;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.PPermission;
 import fr.nocsy.mcpets.utils.PDCTag;
@@ -70,14 +74,14 @@ public class Pet {
     //********** Static values **********
 
     @Getter
-    private static Map<UUID, List<Pet>> activePets = new HashMap<>();
+    private static Map<UUID, List<Pet>> activePets = new ConcurrentHashMap<>();
     @Getter
-    private static List<Pet> objectPets = new ArrayList<>();
+    private static List<Pet> objectPets = new CopyOnWriteArrayList<>();
     @Getter
-    private static Map<UUID, HashMap<String, PetSkin>> activeSkinsMap = new HashMap<>();
+    private static Map<UUID, Map<String, PetSkin>> activeSkinsMap = new ConcurrentHashMap<>();
 
     // Prevent race conditions during spawn
-    private static Set<String> spawningPets = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static Set<String> spawningPets = ConcurrentHashMap.newKeySet();
 
     //********** Global Pet **********
 
@@ -190,7 +194,7 @@ public class Pet {
 
     @Getter
     // The active mob representing the pet instance
-    private ActiveMob activeMob;
+    private volatile ActiveMob activeMob;
 
     @Getter
     // Is the pet invulnerable ?
@@ -199,7 +203,7 @@ public class Pet {
     @Getter
     @Setter
     // Was the pet removed ?
-    private boolean removed;
+    private volatile boolean removed;
 
     @Getter
     @Setter
@@ -214,15 +218,15 @@ public class Pet {
     @Getter
     @Setter
     // Should it follow the owner ?
-    private boolean followOwner;
+    private volatile boolean followOwner;
 
     // Debug variables
     @Setter
-    private boolean recurrent_spawn = false;
+    private volatile boolean recurrent_spawn = false;
 
     // AI variable
-    private int task = 0;
-    private boolean taskRunning = false;
+    private volatile ScheduledTask aiTask;
+    private volatile boolean taskRunning = false;
 
     /**
      * Constructor only used to create a fundamental Pet. If you wish to use a pet instance, please refer to copy()
@@ -232,7 +236,7 @@ public class Pet {
         this.instance = this;
         this.checkPermission = true;
         this.firstSpawn = true;
-        this.petFoodEatenTimestamps = new HashMap<>();
+        this.petFoodEatenTimestamps = new ConcurrentHashMap<>();
     }
 
     /**
@@ -240,12 +244,7 @@ public class Pet {
      */
     public void setActiveSkin(final PetSkin skin) {
         if (owner != null) {
-            HashMap<String, PetSkin> ownerPetSkins = activeSkinsMap.get(owner);
-            if (ownerPetSkins == null)
-                ownerPetSkins = new HashMap<String, PetSkin>();
-
-            ownerPetSkins.put(id, skin);
-            activeSkinsMap.put(owner, ownerPetSkins);
+            activeSkinsMap.computeIfAbsent(owner, k -> new ConcurrentHashMap<>()).put(id, skin);
         }
     }
 
@@ -254,7 +253,7 @@ public class Pet {
      */
     public PetSkin getActiveSkin() {
         if (owner != null) {
-            final HashMap<String, PetSkin> ownerPetSkins = activeSkinsMap.get(owner);
+            final Map<String, PetSkin> ownerPetSkins = activeSkinsMap.get(owner);
             if (ownerPetSkins != null) {
                 return ownerPetSkins.get(id);
             }
@@ -352,6 +351,22 @@ public class Pet {
     }
 
     /**
+     * Get the pet from either the pet entity itself or a modeler HitBox wrapping it.
+     */
+    public static Pet getFromEntityOrHitBox(final Entity ent) {
+        if (ent == null) return null;
+        final Pet direct = getFromEntity(ent);
+        if (direct != null) return direct;
+        if (MCPets.getModeler() != null) {
+            final Entity resolved = MCPets.getModeler().resolveSourceEntity(ent);
+            if (resolved != null && resolved != ent) {
+                return getFromEntity(resolved);
+            }
+        }
+        return null;
+    }
+
+    /**
      * Get the pet of the specified owner if it exists
      *
      * @deprecated Use getActivePetsForOwner() instead. Returns first pet only for backward compatibility.
@@ -366,6 +381,7 @@ public class Pet {
      * Get all active pets for a player
      */
     public static List<Pet> getActivePetsForOwner(final UUID owner) {
+        if (owner == null) return new ArrayList<>();
         return Pet.getActivePets().getOrDefault(owner, new ArrayList<>());
     }
 
@@ -373,20 +389,19 @@ public class Pet {
      * Add a pet to a player's active pets list
      */
     public static void addActivePet(final UUID owner, final Pet pet) {
-        activePets.computeIfAbsent(owner, k -> new ArrayList<>()).add(pet);
+        if (owner == null || pet == null) return;
+        activePets.computeIfAbsent(owner, k -> new CopyOnWriteArrayList<>()).add(pet);
     }
 
     /**
      * Remove a pet from a player's active pets list
      */
     public static void removeActivePet(final UUID owner, final Pet pet) {
-        final List<Pet> pets = activePets.get(owner);
-        if (pets != null) {
+        if (owner == null || pet == null) return;
+        activePets.computeIfPresent(owner, (k, pets) -> {
             pets.remove(pet);
-            if (pets.isEmpty()) {
-                activePets.remove(owner);
-            }
-        }
+            return pets.isEmpty() ? null : pets;
+        });
     }
 
     /**
@@ -511,13 +526,16 @@ public class Pet {
                 changeActiveMobTo(activeMob, owner, true, PetDespawnReason.REPLACED);
 
                 // Set the health at the top after taming
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        petStats.refreshMaxHealth();
-                        petStats.setHealth(petStats.getCurrentLevel().getMaxHealth());
-                    }
-                }.runTaskLater(MCPets.getInstance(), 2L);
+                final Entity petEntity = activeMob != null && activeMob.getEntity() != null
+                        ? activeMob.getEntity().getBukkitEntity() : null;
+                if (petEntity != null && petStats != null) {
+                    FoliaScheduler.runEntityLater(petEntity, () -> {
+                        if (petStats != null) {
+                            petStats.refreshMaxHealth();
+                            petStats.setHealth(petStats.getCurrentLevel().getMaxHealth());
+                        }
+                    }, 2L);
+                }
                 final Skill tamingOverSkillMM = Utils.getSkill(tamingOverSkill);
                 if (tamingOverSkillMM != null) {
                     try {
@@ -609,12 +627,7 @@ public class Pet {
         } else {
             recurrent_spawn = true;
             // LOOP SPAWN issue
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    recurrent_spawn = false;
-                }
-            }.runTaskLater(MCPets.getInstance(), 10L);
+            FoliaScheduler.runGlobalLater(() -> recurrent_spawn = false, 10L);
         }
 
         // If we should check the permission
@@ -746,12 +759,8 @@ public class Pet {
                     Debugger.send("§cMythicMob was spawned but MCPets couldn't link it to an active mob. Trying again in 0.5s automatically...");
                     // We remove the entity coz that'll not be done by the despawn since the activeMob is null
                     ent.remove();
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            spawn(loc, bruise);
-                        }
-                    }.runTaskLater(MCPets.getInstance(), 10L);
+                    final Location retryLoc = loc.clone();
+                    FoliaScheduler.runRegionLater(retryLoc, () -> spawn(retryLoc, bruise), 10L);
                     return MYTHIC_MOB_NULL;
                 }
 
@@ -762,17 +771,14 @@ public class Pet {
                     // It won't be a first spawn anymore
                     firstSpawn = false;
                     // Handles the mount on pet on first spawn
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            final Player p = Bukkit.getPlayer(owner);
-                            if (p != null && autoRide) {
-                                final boolean mounted = setMount(p);
-                                if (!mounted)
-                                    Language.NOT_MOUNTABLE.sendMessage(p);
-                            }
+                    FoliaScheduler.runEntityLater(ent, () -> {
+                        final Player p = Bukkit.getPlayer(owner);
+                        if (p != null && p.isOnline() && autoRide) {
+                            final boolean mounted = setMount(p);
+                            if (!mounted)
+                                Language.NOT_MOUNTABLE.sendMessage(p);
                         }
-                    }.runTaskLater(MCPets.getInstance(), 5L);
+                    }, 5L);
                 }
 
                 // Call the spawned event
@@ -849,13 +855,12 @@ public class Pet {
         // Set the owner
         this.owner = owner;
 
-        // Set the MythicMob owner with a delay so it will not conflict with ModelEngine
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (activeMob != null) activeMob.setOwnerUUID(owner);
-            }
-        }.runTaskLater(MCPets.getInstance(), 1L);
+        // Set the MythicMob owner with a delay so it will not conflict with ModelEngine / BetterModel
+        final Entity mobEntity = mob.getEntity().getBukkitEntity();
+        FoliaScheduler.runEntityLater(mobEntity, () -> {
+            final ActiveMob current = activeMob;
+            if (current != null) current.setOwnerUUID(owner);
+        }, 1L);
 
         // Follow up the owner ?
         this.followOwner = followOwner;
@@ -975,37 +980,77 @@ public class Pet {
      * Stop the AI scheduler if running
      */
     public void stopAI() {
-        if (!taskRunning)
-            return;
-        Bukkit.getScheduler().cancelTask(task);
         taskRunning = false;
+        final ScheduledTask current = this.aiTask;
+        this.aiTask = null;
+        if (current != null) {
+            current.cancel();
+        }
     }
 
     /**
-     * Activate the following AI of the mob
+     * Activate the following AI of the mob (Folia region-safe).
      */
     public void AI() {
         if (taskRunning)
             return;
 
+        final Player initialOwner = owner != null ? Bukkit.getPlayer(owner) : null;
+        final ActiveMob initialMob = this.activeMob;
+        final Entity anchorEntity = initialOwner != null
+                ? initialOwner
+                : (initialMob != null && initialMob.getEntity() != null ? initialMob.getEntity().getBukkitEntity() : null);
+        if (anchorEntity == null)
+            return;
+
         taskRunning = true;
-        task = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(MCPets.getInstance(), new Runnable() {
+        final AtomicInteger teleportTick = new AtomicInteger(0);
 
-            private int teleportTick = 0;
+        this.aiTask = FoliaScheduler.runEntityTimer(anchorEntity, () -> {
+            if (!taskRunning || removed) {
+                stopAI();
+                return;
+            }
 
-            @Override
-            public void run() {
+            final Player p = owner != null ? Bukkit.getPlayer(owner) : null;
+            if (p == null || !p.isOnline()) {
+                getInstance().despawn(PetDespawnReason.OWNER_NOT_HERE);
+                stopAI();
+                return;
+            }
 
-                final Player p = Bukkit.getPlayer(owner);
-                if (p == null) {
-                    getInstance().despawn(PetDespawnReason.OWNER_NOT_HERE);
-                    stopAI();
-                    return;
-                }
+            if (!Bukkit.isOwnedByCurrentRegion(p)) {
+                return;
+            }
 
-                if (p.isDead())
-                    return;
+            if (p.isDead())
+                return;
 
+            final ActiveMob mob = getInstance().getActiveMob();
+            final Entity petEntity = (mob != null && mob.getEntity() != null)
+                    ? mob.getEntity().getBukkitEntity()
+                    : null;
+
+            if (petEntity == null || removed) {
+                Debugger.send("§6[AiManager] : §cPet " + getId() + " is not here, so it gets despawned.");
+                getInstance().despawn(PetDespawnReason.AI_TRACK_DESPAWN);
+                stopAI();
+                return;
+            }
+
+            final String permission = getInstance().getPermission();
+            if (getInstance().isCheckPermission() && (permission == null || !p.hasPermission(permission))) {
+                Debugger.send("§6[AiManager] : §cPet " + getId() + " despawned because the owner doesn't have permission");
+                getInstance().despawn(PetDespawnReason.DONT_HAVE_PERM);
+                stopAI();
+                return;
+            }
+
+            final Location ownerLoc = p.getLocation().clone();
+            final boolean canTeleport = !p.isFlying() && !p.isGliding() && p.isOnGround();
+
+            if (Bukkit.isOwnedByCurrentRegion(petEntity)) {
+                // Fast path: owner and pet are in the same Folia region
                 if (!getInstance().isStillHere()) {
                     Debugger.send("§6[AiManager] : §cPet " + getId() + " is not here, so it gets despawned.");
                     getInstance().despawn(PetDespawnReason.AI_TRACK_DESPAWN);
@@ -1013,58 +1058,92 @@ public class Pet {
                     return;
                 }
 
-                final String permission = getInstance().getPermission();
-                if (getInstance().isCheckPermission() && (permission == null || !p.hasPermission(permission))) {
-                    Debugger.send("§6[AiManager] : §cPet " + getId() + " despawned because the owner doesn't have permission");
-                    getInstance().despawn(PetDespawnReason.DONT_HAVE_PERM);
-                    stopAI();
-                    return;
-                }
-
-                final Location petLocation = p.getLocation();
-                final Location ownerLoc = petLocation;
-                final Location petLoc = getInstance().getActiveMob().getEntity().getBukkitEntity().getLocation();
-
-                // If the owner is not in the same world as the pet and that the pet is fully tamed, we move it
-                // to the owner
+                final Location petLoc = petEntity.getLocation();
                 if (!ownerLoc.getWorld().getName().equals(petLoc.getWorld().getName()) && tamingProgress == 1) {
                     getInstance().despawn(PetDespawnReason.TELEPORT);
-                    getInstance().spawn(p, petLocation);
+                    getInstance().spawn(p, ownerLoc);
                     return;
                 }
 
                 final double distance = Utils.distance(ownerLoc, petLoc);
-
-                // Following AI System
                 if (distance < getInstance().getComingBackRange()) {
-                    // If the pet is too close then it stops
-                    PathFindingUtils.stop(activeMob.getEntity(), owner);
+                    PathFindingUtils.stop(mob.getEntity(), owner);
                 } else if (distance > getInstance().getDistance() &&
                         (distance < GlobalConfig.getInstance().getDistanceTeleport() || tamingProgress < 1)) {
-                    // If the pet is too far but not far enough to be teleported, then it follows up the owner
-                    // Except if the following is disabled
-                    // * Note : if the taming is not completed then the pet can not be teleported to the owner
                     if (!followOwner)
                         return;
-                    final AbstractLocation aloc = new AbstractLocation(activeMob.getEntity().getWorld(), petLocation.getX(), petLocation.getY(), petLocation.getZ());
-                    PathFindingUtils.moveTo(activeMob.getEntity(), aloc);
+                    final AbstractLocation aloc = new AbstractLocation(mob.getEntity().getWorld(), ownerLoc.getX(), ownerLoc.getY(), ownerLoc.getZ());
+                    PathFindingUtils.moveTo(mob.getEntity(), aloc);
                 } else if (distance > GlobalConfig.getInstance().getDistanceTeleport()
-                        && !p.isFlying() && !p.isGliding()
-                        && p.isOnGround()
-                        && teleportTick == 0) {
-                    // If the pet is really too far, and that the owner is not flying
-                    // And that we didn't teleport the pet a few ticks before
-                    // Then we teleport the pet to the owner
-                    // * Note that if the taming of the pet is not fully complete, then the pet won't be teleported
-                    // * but instead the pet will try to come closer to the owner according to the previous "if"
+                        && canTeleport
+                        && teleportTick.get() == 0) {
                     getInstance().teleportToPlayer(p);
-                    teleportTick = 4;
+                    teleportTick.set(4);
                 }
-                if (teleportTick > 0)
-                    teleportTick--;
+            } else {
+                // Cross-region or cross-world path: inspect and handle pet on its owning region thread
+                final boolean readyToTeleport = teleportTick.get() == 0;
+                FoliaScheduler.runEntityNextTick(petEntity, () -> {
+                    if (removed || getInstance().getActiveMob() != mob) return;
 
+                    if (!getInstance().isStillHere()) {
+                        Debugger.send("§6[AiManager] : §cPet " + getId() + " is not here, so it gets despawned.");
+                        getInstance().despawn(PetDespawnReason.AI_TRACK_DESPAWN);
+                        stopAI();
+                        return;
+                    }
+
+                    final Location petLoc = petEntity.getLocation();
+                    if (!ownerLoc.getWorld().getName().equals(petLoc.getWorld().getName())) {
+                        if (tamingProgress == 1) {
+                            getInstance().despawn(PetDespawnReason.TELEPORT);
+                            FoliaScheduler.runEntity(p, () -> {
+                                if (p.isOnline() && !p.isDead()) {
+                                    getInstance().spawn(p, p.getLocation());
+                                }
+                            });
+                        }
+                        return;
+                    }
+
+                    final double distance = Utils.distance(ownerLoc, petLoc);
+                    if (distance < getInstance().getComingBackRange()) {
+                        PathFindingUtils.stop(mob.getEntity(), owner);
+                    } else if (distance > getInstance().getDistance() &&
+                            (distance < GlobalConfig.getInstance().getDistanceTeleport() || tamingProgress < 1)) {
+                        if (!followOwner)
+                            return;
+                        final AbstractLocation aloc = new AbstractLocation(mob.getEntity().getWorld(), ownerLoc.getX(), ownerLoc.getY(), ownerLoc.getZ());
+                        PathFindingUtils.moveTo(mob.getEntity(), aloc);
+                    } else if (distance > GlobalConfig.getInstance().getDistanceTeleport()
+                            && canTeleport
+                            && tamingProgress == 1
+                            && readyToTeleport) {
+                        teleportTick.set(4);
+                        getInstance().despawn(PetDespawnReason.TELEPORT);
+                        FoliaScheduler.runEntity(p, () -> {
+                            if (p.isOnline() && !p.isDead()) {
+                                final Location targetLoc = Utils.bruised(p.getLocation(), Math.min(getSpawnRange(), getDistance()));
+                                getInstance().spawn(targetLoc, true);
+                            }
+                        });
+                    }
+                }, () -> {
+                    // Pet entity retired/unloaded in distant chunk while owner moved away
+                    if (!removed && getInstance().getActiveMob() == mob && tamingProgress == 1) {
+                        FoliaScheduler.runEntity(p, () -> {
+                            if (p.isOnline() && !p.isDead() && !removed) {
+                                getInstance().despawn(PetDespawnReason.TELEPORT);
+                                getInstance().spawn(p, p.getLocation());
+                            }
+                        });
+                    }
+                });
             }
-        }, 0L, 10L);
+
+            if (teleportTick.get() > 0)
+                teleportTick.decrementAndGet();
+        }, this::stopAI, 1L, 10L);
     }
 
     /**
@@ -1095,42 +1174,56 @@ public class Pet {
                         reason.equals(PetDespawnReason.SPAWN_ISSUE)) {
                     Language.REVOKED_UNKNOWN.sendMessage(ownerPlayer);
                 }
-                if (enableSignalStickFromMenu)
-                    clearStickSignals(ownerPlayer, this.id);
+                if (enableSignalStickFromMenu) {
+                    FoliaScheduler.runEntity(ownerPlayer, () -> clearStickSignals(ownerPlayer, this.id));
+                }
             }
         }
 
-        if (activeMob != null) {
+        final ActiveMob mob = this.activeMob;
+        this.activeMob = null;
 
-            MCPets.getModeler().dismountAll(activeMob.getEntity().getUniqueId());
-
-            // If it's not a death, we don't let the death animation happen
-            if (reason != PetDespawnReason.DEATH) {
-                // Do we have a despawn skill to trigger or a skin swap?
-                final Skill despawnSkillMM = Utils.getSkill(despawnSkill);
-                if (despawnSkillMM != null
-                        && reason != PetDespawnReason.SKIN) {
-                    try {
-                        despawnSkillMM.execute(new SkillMetadataImpl(SkillTriggers.CUSTOM, activeMob, activeMob.getEntity()));
-                    } catch (final Exception ex) {
-                        if (activeMob.getEntity() != null && activeMob.getEntity().getBukkitEntity() != null) {
-                            activeMob.getEntity().getBukkitEntity().remove();
-                            activeMob.despawn();
-                            activeMob.remove();
-                        }
-                    }
-                } else {
-                    MCPets.getModeler().removeModel(activeMob.getEntity().getUniqueId());
-                    activeMob.despawn();
-                    activeMob.remove();
-                    if (activeMob.getEntity() != null)
-                        activeMob.getEntity().remove();
-                    if (activeMob.getEntity() != null && activeMob.getEntity().getBukkitEntity() != null)
-                        activeMob.getEntity().getBukkitEntity().remove();
+        if (mob != null) {
+            final Entity petEntity = mob.getEntity() != null ? mob.getEntity().getBukkitEntity() : null;
+            final Runnable cleanup = () -> {
+                if (mob.getEntity() != null && MCPets.getModeler() != null) {
+                    MCPets.getModeler().dismountAll(mob.getEntity().getUniqueId());
                 }
-            }
 
-            activeMob = null;
+                // If it's not a death, we don't let the death animation happen
+                if (reason != PetDespawnReason.DEATH) {
+                    // Do we have a despawn skill to trigger or a skin swap?
+                    final Skill despawnSkillMM = Utils.getSkill(despawnSkill);
+                    if (despawnSkillMM != null
+                            && reason != PetDespawnReason.SKIN) {
+                        try {
+                            despawnSkillMM.execute(new SkillMetadataImpl(SkillTriggers.CUSTOM, mob, mob.getEntity()));
+                        } catch (final Exception ex) {
+                            if (mob.getEntity() != null && mob.getEntity().getBukkitEntity() != null) {
+                                mob.getEntity().getBukkitEntity().remove();
+                                mob.despawn();
+                                mob.remove();
+                            }
+                        }
+                    } else {
+                        if (mob.getEntity() != null && MCPets.getModeler() != null) {
+                            MCPets.getModeler().removeModel(mob.getEntity().getUniqueId());
+                        }
+                        mob.despawn();
+                        mob.remove();
+                        if (mob.getEntity() != null)
+                            mob.getEntity().remove();
+                        if (mob.getEntity() != null && mob.getEntity().getBukkitEntity() != null)
+                            mob.getEntity().getBukkitEntity().remove();
+                    }
+                }
+            };
+
+            if (petEntity != null) {
+                FoliaScheduler.runEntity(petEntity, cleanup);
+            } else {
+                cleanup.run();
+            }
 
             Pet.removeActivePet(owner, this);
             Debugger.send("§b[DESPAWN] Removed pet " + id + " from active list");
@@ -1177,7 +1270,7 @@ public class Pet {
             return;
 
         final UUID ownerUuid = owner;
-        Bukkit.getScheduler().runTaskAsynchronously(MCPets.getInstance(), () -> {
+        FoliaScheduler.runAsync(() -> {
             final List<Pet> remaining = Pet.getActivePetsForOwner(ownerUuid);
             if (remaining.isEmpty()) {
                 Databases.clearActivePet(ownerUuid);
@@ -1201,9 +1294,9 @@ public class Pet {
      */
     public void teleport(final Location loc) {
         if (isStillHere()) {
-            this.activeMob.remove();
+            final Location target = loc.clone();
             this.despawn(PetDespawnReason.TELEPORT);
-            this.spawn(loc, true);
+            FoliaScheduler.runRegion(target, () -> this.spawn(target, true));
         }
     }
 
@@ -1281,21 +1374,15 @@ public class Pet {
 
             currentName = name;
             if (isStillHere()) {
+                final Entity petEntity = activeMob.getEntity().getBukkitEntity();
                 if (currentName == null || currentName.equalsIgnoreCase(Language.TAG_TO_REMOVE_NAME.getMessage())) {
-                    Component customName = Utils.toComponent(GlobalConfig.getInstance().getDefaultName()
+                    final Component customName = Utils.toComponent(GlobalConfig.getInstance().getDefaultName()
                             .replace("%player%", Optional.ofNullable(Bukkit.getOfflinePlayer(owner).getName()).orElse("Unknown"))
                             .replace("%pet_id%", id)
                             .replace("%pet_name%", icon.getItemMeta().getDisplayName()));
 
-                    activeMob.getEntity().getBukkitEntity().customName(customName);
-
-                    new BukkitRunnable() {
-
-                        @Override
-                        public void run() {
-                            setNameTag(currentName, false);
-                        }
-                    }.runTaskLater(MCPets.getInstance(), 10L);
+                    FoliaScheduler.runEntity(petEntity, () -> petEntity.customName(customName));
+                    FoliaScheduler.runEntityLater(petEntity, () -> setNameTag(currentName, false), 10L);
 
                     if (save) {
                         final PlayerData pd = PlayerData.get(owner);
@@ -1306,14 +1393,9 @@ public class Pet {
                     return;
                 }
 
-                activeMob.getEntity().getBukkitEntity().customName(Utils.toComponent(currentName));
-
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        setNameTag(currentName, true);
-                    }
-                }.runTaskLater(MCPets.getInstance(), 10L);
+                final Component nameComponent = Utils.toComponent(currentName);
+                FoliaScheduler.runEntity(petEntity, () -> petEntity.customName(nameComponent));
+                FoliaScheduler.runEntityLater(petEntity, () -> setNameTag(currentName, true), 10L);
 
                 Debugger.send("§7Applying name " + name + " to pet " + id);
                 if (save) {
@@ -1364,10 +1446,16 @@ public class Pet {
      * Set the specified entity riding on the pet
      */
     public boolean setMount(final Entity ent) {
-        if (ent == null) return false;
+        if (ent == null || !isStillHere()) return false;
+
+        final Entity petEntity = activeMob.getEntity().getBukkitEntity();
+        if (!Bukkit.isOwnedByCurrentRegion(petEntity) || !Bukkit.isOwnedByCurrentRegion(ent)) {
+            Debugger.send("§cCannot mount pet " + id + " because rider and pet are in different Folia regions.");
+            return false;
+        }
 
         final EntityMountPetEvent event = new EntityMountPetEvent(ent, this);
-        final EntityMountEvent vanillaMountEvent = new EntityMountEvent(ent, activeMob.getEntity().getBukkitEntity());
+        final EntityMountEvent vanillaMountEvent = new EntityMountEvent(ent, petEntity);
         Utils.callEvent(vanillaMountEvent);
         Utils.callEvent(event);
 
@@ -1378,7 +1466,7 @@ public class Pet {
             final UUID petUUID = activeMob.getEntity().getUniqueId();
             try {
                 if (!MCPets.getModeler().mountDriver(petUUID, ent, mountType)) {
-                    activeMob.getEntity().getBukkitEntity().addPassenger(ent);
+                    petEntity.addPassenger(ent);
                     return false;
                 }
             } catch (final IllegalStateException ex) {
@@ -1407,8 +1495,10 @@ public class Pet {
         if (ent == null) return;
 
         if (isStillHere()) {
-            final UUID localUUID = activeMob.getEntity().getUniqueId();
-            MCPets.getModeler().dismountRider(localUUID, ent);
+            final ActiveMob mob = activeMob;
+            final Entity petEntity = mob.getEntity().getBukkitEntity();
+            final UUID localUUID = mob.getEntity().getUniqueId();
+            FoliaScheduler.runEntity(petEntity, () -> MCPets.getModeler().dismountRider(localUUID, ent));
         }
     }
 
@@ -1492,7 +1582,8 @@ public class Pet {
                     }
                 }
                 Debugger.send("§aSending signal §6" + signal + "§a to pet " + id);
-                mob.signalMob(mob.getEntity(), signal);
+                final Entity petEntity = mob.getEntity().getBukkitEntity();
+                FoliaScheduler.runEntity(petEntity, () -> mob.signalMob(mob.getEntity(), signal));
                 return true;
             } catch (final Exception ex) {
                 return false;
@@ -1535,20 +1626,10 @@ public class Pet {
             PDCTag.set(meta, localizedName);
             meta.setCustomModelData(customModelData);
             if (itemModel != null && !itemModel.isEmpty()) {
-                try {
-                    java.lang.reflect.Method setItemModel = meta.getClass().getMethod("setItemModel", NamespacedKey.class);
-                    setItemModel.invoke(meta, NamespacedKey.fromString(itemModel));
-                } catch (final Exception ignored) {
-                    // setItemModel not available on this server version
-                }
+                meta.setItemModel(NamespacedKey.fromString(itemModel));
             }
             if (tooltipStyle != null && !tooltipStyle.isEmpty()) {
-                try {
-                    java.lang.reflect.Method setTooltipStyle = meta.getClass().getMethod("setTooltipStyle", NamespacedKey.class);
-                    setTooltipStyle.invoke(meta, NamespacedKey.fromString(tooltipStyle));
-                } catch (final Exception ignored) {
-                    // setTooltipStyle not available on this server version
-                }
+                meta.setTooltipStyle(NamespacedKey.fromString(tooltipStyle));
             }
             meta.displayName(Utils.toComponent(iconName));
             meta.lore(desc);

@@ -1,6 +1,5 @@
 package fr.nocsy.mcpets.mythicmobs.mechanics;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -9,6 +8,7 @@ import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.inventories.PetInventory;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 
 import io.lumine.mythic.bukkit.BukkitAdapter;
 import io.lumine.mythic.api.skills.SkillResult;
@@ -42,8 +42,9 @@ public class DropPetInventoryMechanic extends SkillMechanic implements ITargeted
                 Inventory inv = petInventory.getInventory();
                 Location loc = BukkitAdapter.adapt(pet.getActiveMob().getLocation());
 
-                Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> {
-                    for (ItemStack item : inv.getContents()) {
+                final ItemStack[] contents = inv.getContents().clone();
+                FoliaScheduler.runRegion(loc, () -> {
+                    for (ItemStack item : contents) {
                         if (item == null) continue;
                         loc.getWorld().dropItemNaturally(loc, item);
                     }

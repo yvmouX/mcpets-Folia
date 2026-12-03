@@ -9,10 +9,12 @@ import lombok.Setter;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.data.sql.PlayerData;
 import fr.nocsy.mcpets.utils.debug.Debugger;
@@ -258,27 +260,32 @@ public class PetLevel {
             permFuture = permFuture.thenCompose(v -> Utils.removePermissionAsync(player, pet.getPermission()));
         }
 
-        // Once permissions are applied, spawn the evolution on the main thread
-        permFuture.thenRun(() -> Bukkit.getScheduler().runTaskLater(MCPets.getInstance(), () -> {
-            // Make sure the owner is still here
-            final Player o = Bukkit.getPlayer(player);
-            if (o != null) {
+        // Once permissions are applied, spawn the evolution on the owning region thread
+        permFuture.thenRun(() -> {
+            final Player onlineOwner = Bukkit.getPlayer(player);
+            if (onlineOwner == null || !onlineOwner.isOnline()) return;
+
+            FoliaScheduler.runEntityLater(onlineOwner, () -> {
+                final Player o = Bukkit.getPlayer(player);
+                if (o == null || !o.isOnline()) return;
+
                 final Pet activePet = Pet.fromOwner(player);
-                final Location loc = activePet != null && activePet.isStillHere() ?
-                                activePet.getActiveMob().getEntity().getBukkitEntity().getLocation() :
-                                o.getLocation();
-
-                // Despawn the previous pet
                 if (activePet != null && activePet.isStillHere()) {
-                    activePet.despawn(PetDespawnReason.EVOLUTION);
+                    final Entity activeEntity = activePet.getActiveMob().getEntity().getBukkitEntity();
+                    FoliaScheduler.runEntity(activeEntity, () -> {
+                        final Location loc = activeEntity.getLocation().clone();
+                        activePet.despawn(PetDespawnReason.EVOLUTION);
+                        FoliaScheduler.runRegion(loc, () -> {
+                            petEvolution.spawn(loc, false);
+                            petEvolution.setCheckPermission(true);
+                        });
+                    });
+                } else {
+                    petEvolution.spawn(o.getLocation(), false);
+                    petEvolution.setCheckPermission(true);
                 }
-
-                // Spawn the evolution
-                petEvolution.spawn(loc, false);
-                // Re-enable permission checking now that LuckPerms has propagated
-                petEvolution.setCheckPermission(true);
-            }
-        }, delayBeforeEvolution));
+            }, delayBeforeEvolution);
+        });
 
         return true;
     }

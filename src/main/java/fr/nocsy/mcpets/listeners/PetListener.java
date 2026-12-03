@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -15,7 +16,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -24,6 +24,7 @@ import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.PPermission;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.data.PetSkin;
 import fr.nocsy.mcpets.data.sql.Databases;
@@ -48,7 +49,7 @@ import io.lumine.mythic.bukkit.events.MythicMobDespawnEvent;
 
 public class PetListener implements Listener {
 
-    private final Map<UUID, String> reconnectionPets = new HashMap<>();
+    private final Map<UUID, String> reconnectionPets = new ConcurrentHashMap<>();
 
     @EventHandler
     public void interact(PlayerInteractEntityEvent e) {
@@ -182,11 +183,9 @@ public class PetListener implements Listener {
             if (!activePetIds.isEmpty()) {
                 final List<String> petIdsToSave = new ArrayList<>(activePetIds);
                 final Map<String, String> skinIdsToSave = new HashMap<>(activeSkinIds);
-                Bukkit.getScheduler().runTaskAsynchronously(MCPets.getInstance(),
-                        () -> Databases.saveActivePet(uuid, petIdsToSave, skinIdsToSave));
+                FoliaScheduler.runAsync(() -> Databases.saveActivePet(uuid, petIdsToSave, skinIdsToSave));
             } else {
-                Bukkit.getScheduler().runTaskAsynchronously(MCPets.getInstance(),
-                        () -> Databases.clearActivePet(uuid));
+                FoliaScheduler.runAsync(() -> Databases.clearActivePet(uuid));
             }
         }
         if (pets.isEmpty() && GlobalConfig.getInstance().isSpawnPetAfterServerRestart()) {
@@ -207,10 +206,8 @@ public class PetListener implements Listener {
         Player p = e.getPlayer();
         UUID uuid = p.getUniqueId();
 
-        Bukkit.getScheduler().runTaskLater(MCPets.getInstance(), () -> {
-            if (GlobalConfig.getInstance().isDatabaseSupport()) {
-                PlayerData.reloadAll(uuid);
-            }
+        FoliaScheduler.runEntityLater(p, () -> {
+            if (!p.isOnline()) return;
 
             if (GlobalConfig.getInstance().isVelocityEnabled()
                     && GlobalConfig.getInstance().isDatabaseSupport()) {
@@ -220,15 +217,16 @@ public class PetListener implements Listener {
                 VelocitySyncManager.clearSwitchingPlayer(uuid);
                 reconnectionPets.remove(uuid); // discard — DB owns the state
 
-                // Load from DB asynchronously to avoid blocking the main thread
-                Bukkit.getScheduler().runTaskAsynchronously(MCPets.getInstance(), () -> {
+                // Load from DB asynchronously to avoid blocking the region thread
+                FoliaScheduler.runAsync(() -> {
+                    PlayerData.reloadAll(uuid);
                     Databases.ActivePetRecord record = Databases.loadActivePet(uuid);
                     if (record == null) return;
                     if (isLiveSwitch) {
                         Databases.clearActivePet(uuid);
                     }
-                    // Return to main thread to spawn pets (skin restoration uses static maps)
-                    Bukkit.getScheduler().runTask(MCPets.getInstance(), () -> {
+                    // Return to player's region thread to spawn pets
+                    FoliaScheduler.runEntity(p, () -> {
                         if (!p.isOnline()) return;
                         for (String petId : record.getPetIds()) {
                             Pet template = Pet.getFromId(petId);
@@ -245,36 +243,48 @@ public class PetListener implements Listener {
                 return; // never fall through to reconnectionPets when Velocity is enabled
             }
 
-            // Velocity disabled: use the local reconnection map (original behavior).
-            if (reconnectionPets.containsKey(uuid)) {
-                String stored = reconnectionPets.get(uuid);
-                Pet pet = Pet.getFromId(PlayerData.decodeActivePetId(stored));
-                if (pet == null) return;
+            final Runnable spawnLocal = () -> {
+                if (!p.isOnline()) return;
+                // Velocity disabled: use the local reconnection map (original behavior).
+                if (reconnectionPets.containsKey(uuid)) {
+                    String stored = reconnectionPets.get(uuid);
+                    Pet pet = Pet.getFromId(PlayerData.decodeActivePetId(stored));
+                    if (pet == null) return;
 
-                if (!p.hasPermission(pet.getPermission())) {
+                    if (!p.hasPermission(pet.getPermission())) {
+                        reconnectionPets.remove(uuid);
+                        return;
+                    }
+                    pet = pet.copy();
+                    pet.setCheckPermission(false);
+                    pet.setOwner(uuid);
+                    restoreSkin(p, pet, PlayerData.decodeActiveSkinId(stored));
+                    pet.spawn(p.getLocation(), true);
                     reconnectionPets.remove(uuid);
-                    return;
-                }
-                pet = pet.copy();
-                pet.setCheckPermission(false);
-                pet.setOwner(uuid);
-                restoreSkin(p, pet, PlayerData.decodeActiveSkinId(stored));
-                pet.spawn(p.getLocation(), true);
-                reconnectionPets.remove(uuid);
-            } else if (GlobalConfig.getInstance().isSpawnPetAfterServerRestart()) {
-                PlayerData pd = PlayerData.get(uuid);
-                String stored = pd.getLastActivePet();
-                String lastPetId = PlayerData.decodeActivePetId(stored);
-                if (lastPetId != null && !lastPetId.isEmpty()) {
-                    Pet pet = Pet.getFromId(lastPetId);
-                    if (pet != null) {
-                        pet = pet.copy();
-                        pet.setCheckPermission(false);
-                        pet.setOwner(uuid);
-                        restoreSkin(p, pet, PlayerData.decodeActiveSkinId(stored));
-                        pet.spawn(p.getLocation(), true);
+                } else if (GlobalConfig.getInstance().isSpawnPetAfterServerRestart()) {
+                    PlayerData pd = PlayerData.get(uuid);
+                    String stored = pd.getLastActivePet();
+                    String lastPetId = PlayerData.decodeActivePetId(stored);
+                    if (lastPetId != null && !lastPetId.isEmpty()) {
+                        Pet pet = Pet.getFromId(lastPetId);
+                        if (pet != null) {
+                            pet = pet.copy();
+                            pet.setCheckPermission(false);
+                            pet.setOwner(uuid);
+                            restoreSkin(p, pet, PlayerData.decodeActiveSkinId(stored));
+                            pet.spawn(p.getLocation(), true);
+                        }
                     }
                 }
+            };
+
+            if (GlobalConfig.getInstance().isDatabaseSupport()) {
+                FoliaScheduler.runAsync(() -> {
+                    PlayerData.reloadAll(uuid);
+                    FoliaScheduler.runEntity(p, spawnLocal);
+                });
+            } else {
+                spawnLocal.run();
             }
         }, 20L);
     }
@@ -298,12 +308,11 @@ public class PetListener implements Listener {
         for (Pet pet : new ArrayList<>(Pet.getActivePetsForOwner(p.getUniqueId()))) {
             if (pet.getTamingProgress() < 1) continue;
             pet.despawn(PetDespawnReason.TELEPORT);
-            new BukkitRunnable() {
-                @Override
-                public void run() {
+            FoliaScheduler.runEntityLater(p, () -> {
+                if (p.isOnline()) {
                     pet.spawn(p, p.getLocation());
                 }
-            }.runTaskLater(MCPets.getInstance(), 20L);
+            }, 20L);
         }
     }
 
@@ -359,7 +368,7 @@ public class PetListener implements Listener {
     /**
      * Handle random despawn
      */
-    private final Map<UUID, Integer> repeatRespawn = new HashMap<>();
+    private final Map<UUID, Integer> repeatRespawn = new ConcurrentHashMap<>();
     @EventHandler
     public void despawn(MythicMobDespawnEvent e) {
         if (e.getEntity() == null) return;
@@ -373,24 +382,21 @@ public class PetListener implements Listener {
         UUID ownerUUID = pet.getOwner();
         if (ownerUUID == null) return;
 
-        Player owner = Bukkit.getPlayer(pet.getOwner());
+        Player owner = Bukkit.getPlayer(ownerUUID);
         if (owner == null) return;
         if (repeatRespawn.containsKey(ownerUUID) && repeatRespawn.get(ownerUUID) == 3) {
             Language.REVOKED_UNKNOWN.sendMessage(owner);
-            repeatRespawn.remove(owner.getUniqueId());
+            repeatRespawn.remove(ownerUUID);
             return;
         }
-        int value = 1;
-        if (repeatRespawn.containsKey(ownerUUID)) value = repeatRespawn.get(ownerUUID);
-        pet.spawn(owner, owner.getLocation());
-        pet.setRecurrent_spawn(false);
-        repeatRespawn.put(owner.getUniqueId(), value + 1);
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                repeatRespawn.remove(owner.getUniqueId());
-            }
-        }.runTaskLater(MCPets.getInstance(), 10L);
+        int value = repeatRespawn.getOrDefault(ownerUUID, 1);
+        repeatRespawn.put(ownerUUID, value + 1);
+        FoliaScheduler.runEntity(owner, () -> {
+            if (!owner.isOnline()) return;
+            pet.spawn(owner, owner.getLocation());
+            pet.setRecurrent_spawn(false);
+        });
+        FoliaScheduler.runGlobalLater(() -> repeatRespawn.remove(ownerUUID), 10L);
     }
 
     /**

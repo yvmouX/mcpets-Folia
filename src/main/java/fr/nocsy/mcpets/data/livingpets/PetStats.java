@@ -3,16 +3,19 @@ package fr.nocsy.mcpets.data.livingpets;
 import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
 import lombok.Setter;
 
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.PetTimer;
 import fr.nocsy.mcpets.data.sql.Databases;
@@ -101,8 +104,12 @@ public class PetStats {
             if (GlobalConfig.getInstance().isAutoRespawn()) {
                 Player p = Bukkit.getPlayer(pet.getOwner());
                 if (p != null && Pet.getActivePets().get(pet.getOwner()) == null) {
-                    pet.spawn(p.getLocation(), true);
-                    Debugger.send("§aPet §6" + pet.getId() + "§a was autorespawned after death.");
+                    FoliaScheduler.runEntity(p, () -> {
+                        if (p.isOnline() && Pet.getActivePets().get(pet.getOwner()) == null) {
+                            pet.spawn(p.getLocation(), true);
+                            Debugger.send("§aPet §6" + pet.getId() + "§a was autorespawned after death.");
+                        }
+                    });
                 } else {
                     Debugger.send("§cPet §6" + pet.getId() + "§c was supposed to autorespawn, but the player already has a spawned pet with him, or is disconnected.");
                 }
@@ -136,9 +143,14 @@ public class PetStats {
         regenerationTimer = new PetTimer(Integer.MAX_VALUE, 20, null);
         regenerationTimer.launch(() -> {
             if (pet.isStillHere()) {
-                double value = Math.min(currentHealth + currentLevel.getRegeneration(), currentLevel.getMaxHealth());
-                pet.getActiveMob().getEntity().setHealth(value);
-                updateHealth();
+                final Entity petEntity = pet.getActiveMob().getEntity().getBukkitEntity();
+                FoliaScheduler.runEntity(petEntity, () -> {
+                    if (pet.isStillHere()) {
+                        double value = Math.min(currentHealth + currentLevel.getRegeneration(), currentLevel.getMaxHealth());
+                        pet.getActiveMob().getEntity().setHealth(value);
+                        updateHealth();
+                    }
+                });
             } else {
                 regenerationTimer.stop(null);
             }
@@ -384,7 +396,8 @@ public class PetStats {
 
     //------------ Static code -------------//
 
-    private static List<PetStats> petStatsList = new ArrayList<>();
+    private static final List<PetStats> petStatsList = new CopyOnWriteArrayList<>();
+    private static volatile ScheduledTask saveTask;
 
     public static List<PetStats> getPetStats(UUID owner) {
         return petStatsList.stream()
@@ -428,20 +441,29 @@ public class PetStats {
         new ArrayList<>(petStatsList).forEach(PetStats::save);
     }
 
+    public static void stopSaveTask() {
+        final ScheduledTask current = saveTask;
+        saveTask = null;
+        if (current != null) {
+            current.cancel();
+        }
+    }
+
     /**
-     * Save all pet stats asynchronously on a regular time period
+     * Save all pet stats on a regular time period
      */
     public static void saveStats() {
+        stopSaveTask();
+
         // Get the auto save delay (in seconds) and transform it into ticks
         long delay = (long) GlobalConfig.getInstance().getAutoSave() * 20;
 
         // If the delay is negative, disable the autosave
         if (delay <= 0) return;
 
-        // Runs Async if it's a SQL, sync if not coz YAML doesn't support Async
+        // Runs Async if it's SQL, global scheduler for YAML
         if (GlobalConfig.getInstance().isDatabaseSupport()) {
-            // TODO: For now, we make the AutoSave only saving the connected players for MySQL users
-            Bukkit.getScheduler().runTaskTimerAsynchronously(MCPets.getInstance(), () -> {
+            saveTask = FoliaScheduler.runAsyncTimer(() -> {
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     Databases.savePlayerData(p.getUniqueId());
                 }
@@ -449,7 +471,7 @@ public class PetStats {
             return;
         }
 
-        Bukkit.getScheduler().runTaskTimer(MCPets.getInstance(), () ->
+        saveTask = FoliaScheduler.runGlobalTimer(() ->
                 new ArrayList<>(petStatsList).forEach(PetStats::save), delay, delay);
     }
 

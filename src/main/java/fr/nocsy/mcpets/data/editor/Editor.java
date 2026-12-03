@@ -4,13 +4,14 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Editor {
 
     @Getter
-    private static HashMap<UUID, Editor> editors = new HashMap<>();
+    private static final Map<UUID, Editor> editors = new ConcurrentHashMap<>();
 
     @Getter
     private Player player;

@@ -1,10 +1,9 @@
 package fr.nocsy.mcpets.mythicmobs.mechanics;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PetMath;
 import fr.nocsy.mcpets.data.livingpets.PetFoodBuff;
 import fr.nocsy.mcpets.data.livingpets.PetFoodType;
@@ -65,13 +64,10 @@ public class PetBuffMechanic extends SkillMechanic implements ITargetedEntitySki
         PetFoodType buffType = PetFoodType.get(type);
         PetMath mathOperator = PetMath.get(operator);
 
-        Bukkit.getScheduler().runTask(
-                MCPets.getInstance(),
-                () -> {
-                    PetFoodBuff buff = new PetFoodBuff(pet, buffType, powerValue, mathOperator, durationValue);
-                    buff.apply();
-                }
-        );
+        FoliaScheduler.runEntity(entity, () -> {
+            PetFoodBuff buff = new PetFoodBuff(pet, buffType, powerValue, mathOperator, durationValue);
+            buff.apply();
+        });
 
         return SkillResult.SUCCESS;
     }

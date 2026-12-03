@@ -1,6 +1,7 @@
 package fr.nocsy.mcpets.data;
 
 import fr.nocsy.mcpets.MCPets;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
@@ -8,22 +9,24 @@ import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class PetSkin {
 
-    private static final HashMap<String, ArrayList<PetSkin>> petSkins = new HashMap<>();
+    private static final Map<String, List<PetSkin>> petSkins = new ConcurrentHashMap<>();
 
     @Getter
     private String uuid;
@@ -56,12 +59,7 @@ public class PetSkin {
         PetSkin petSkin = new PetSkin(pathId, objectPet, modelSkinId, permission);
         petSkin.setIcon(icon);
 
-        ArrayList<PetSkin> listSkins = petSkins.get(objectPet.getId());
-        if (listSkins == null)
-            listSkins = new ArrayList<>();
-
-        listSkins.add(petSkin);
-        petSkins.put(objectPet.getId(), listSkins);
+        petSkins.computeIfAbsent(objectPet.getId(), k -> new CopyOnWriteArrayList<>()).add(petSkin);
     }
 
     /**
@@ -75,7 +73,7 @@ public class PetSkin {
             if (code.length > 0 && code[0].equals("MCPetsSkins")) {
                 String petId = code[1];
                 String skinUuid = code[2];
-                ArrayList<PetSkin> skins = petSkins.get(petId);
+                List<PetSkin> skins = petSkins.get(petId);
                 if (skins != null) {
                     Optional<PetSkin> opt = skins.stream().filter(petSkin -> petSkin.getUuid().equals(skinUuid)).findFirst();
                     return opt.orElse(null);
@@ -88,10 +86,9 @@ public class PetSkin {
     /**
      * Fetch all skins from the pet
      */
-    public static ArrayList<PetSkin> getSkins(Pet pet) {
-        if (!petSkins.containsKey(pet.getId()))
-            return new ArrayList<>();
-        return petSkins.get(pet.getId());
+    public static List<PetSkin> getSkins(Pet pet) {
+        List<PetSkin> skins = petSkins.get(pet.getId());
+        return skins != null ? skins : new ArrayList<>();
     }
 
     /**
@@ -144,7 +141,7 @@ public class PetSkin {
      */
     public static void clearList(Pet pet) {
         if (pet.hasSkins()) {
-            petSkins.put(pet.getId(), new ArrayList<>());
+            petSkins.put(pet.getId(), new CopyOnWriteArrayList<>());
         }
     }
 
@@ -198,27 +195,27 @@ public class PetSkin {
 
         if (!instancePet.getId().equals(objectPet.getId())) return false;
 
-        Location loc = instancePet.getActiveMob().getEntity().getBukkitEntity().getLocation();
-
-        boolean hasRider = instancePet.hasMount(Bukkit.getPlayer(instancePet.getOwner()));
+        final Entity petEntity = instancePet.getActiveMob().getEntity().getBukkitEntity();
         instancePet.setActiveSkin(this);
 
-        instancePet.despawn(PetDespawnReason.SKIN);
+        FoliaScheduler.runEntity(petEntity, () -> {
+            if (!instancePet.isStillHere()) return;
+            final Location loc = petEntity.getLocation().clone();
+            final Player owner = Bukkit.getPlayer(instancePet.getOwner());
+            final boolean hasRider = owner != null && instancePet.hasMount(owner);
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
+            instancePet.despawn(PetDespawnReason.SKIN);
+
+            FoliaScheduler.runRegionLater(loc, () -> {
                 instancePet.spawn(loc, false);
                 if (hasRider) {
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            instancePet.setMount(Bukkit.getPlayer(instancePet.getOwner()));
-                        }
-                    }.runTaskLater(MCPets.getInstance(), 2L);
+                    final Player currentOwner = Bukkit.getPlayer(instancePet.getOwner());
+                    if (currentOwner != null && currentOwner.isOnline()) {
+                        FoliaScheduler.runEntityLater(currentOwner, () -> instancePet.setMount(currentOwner), 5L);
+                    }
                 }
-            }
-        }.runTaskLater(MCPets.getInstance(), 2L);
+            }, 2L);
+        });
         return true;
     }
 }

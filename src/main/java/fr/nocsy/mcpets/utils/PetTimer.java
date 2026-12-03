@@ -1,23 +1,24 @@
 package fr.nocsy.mcpets.utils;
 
-import fr.nocsy.mcpets.MCPets;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PetTimer {
 
     @Getter
-    private static HashMap<PetTimer, Integer> runningTimers = new HashMap<>();
+    private static final Map<PetTimer, ScheduledTask> runningTimers = new ConcurrentHashMap<>();
 
     @Getter
-    private int cooldown;
+    private final int cooldown;
     @Getter
-    private int remainingTime;
-    private long frequency;
+    private volatile int remainingTime;
+    private final long frequency;
 
-    private int task;
+    private volatile ScheduledTask task;
 
     private final Runnable endingRunnable;
 
@@ -33,11 +34,10 @@ public class PetTimer {
     }
 
     public void launch(Runnable runnable) {
-        // If it's running then cancel the current scheduler
         if (isRunning())
             stop(null);
         remainingTime = cooldown;
-        task = Bukkit.getScheduler().scheduleSyncRepeatingTask(MCPets.getInstance(), () -> {
+        final ScheduledTask scheduled = FoliaScheduler.runGlobalTimer(() -> {
             if (cooldown != Integer.MAX_VALUE)
                 remainingTime--;
             if (remainingTime <= 0)
@@ -45,12 +45,19 @@ public class PetTimer {
 
             if (runnable != null)
                 runnable.run();
-        }, 0L, frequency);
-        runningTimers.put(this, task);
+        }, 1L, Math.max(1L, frequency));
+        this.task = scheduled;
+        if (scheduled != null) {
+            runningTimers.put(this, scheduled);
+        }
     }
 
     public void stop(Runnable runnable) {
-        Bukkit.getScheduler().cancelTask(task);
+        final ScheduledTask current = this.task;
+        this.task = null;
+        if (current != null) {
+            current.cancel();
+        }
         runningTimers.remove(this);
         remainingTime = 0;
         if (runnable != null)
@@ -59,5 +66,12 @@ public class PetTimer {
 
     public boolean isRunning() {
         return remainingTime > 0;
+    }
+
+    public static void stopAll() {
+        for (PetTimer timer : new ArrayList<>(runningTimers.keySet())) {
+            timer.stop(null);
+        }
+        runningTimers.clear();
     }
 }

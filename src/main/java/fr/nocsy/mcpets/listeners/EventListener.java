@@ -14,6 +14,7 @@ public class EventListener implements Listener {
     private static final ArrayList<Listener> listeners = new ArrayList<>();
 
     public static void init(JavaPlugin plugin) {
+        listeners.clear();
 
         listeners.add(new PetMenuListener());
         listeners.add(new MountMenuListener());
@@ -36,12 +37,12 @@ public class EventListener implements Listener {
 
         listeners.add(new DatabaseRefreshListener());
 
-        for (Listener l : listeners) {
-            plugin.getServer().getPluginManager().registerEvents(l, plugin);
-        }
-
         if (GlobalConfig.getInstance().isWorldGuardSupport()) {
             listeners.add(new PetDamageFlagListener());
+        }
+
+        for (Listener l : listeners) {
+            plugin.getServer().getPluginManager().registerEvents(l, plugin);
         }
     }
 

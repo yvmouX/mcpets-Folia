@@ -6,7 +6,8 @@ author: Nocsy
 website: 'https://mcpets.gitbook.io/mcpets'
 
 main: fr.nocsy.mcpets.MCPets
-api-version: 1.21
+api-version: '1.21.4'
+folia-supported: true
 database: false
 prefix: '${project.name}'
 depend:

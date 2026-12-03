@@ -1,10 +1,9 @@
 package fr.nocsy.mcpets.mythicmobs.mechanics;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 
 import io.lumine.mythic.bukkit.BukkitAdapter;
@@ -49,11 +48,9 @@ public class EvolvePetMechanic extends SkillMechanic implements ITargetedEntityS
         Debugger.send("§7- evolution: §a" + evolutionId + " exists ? §a" + (evolution != null));
 
         if (evolution != null && pet != null && pet.getPetStats() != null) {
-            Bukkit.getScheduler().runTask(
-                    MCPets.getInstance(),
-                    () -> pet.getPetStats()
-                            .getCurrentLevel()
-                            .evolveTo(pet.getOwner(), forceEvolution, evolution)
+            FoliaScheduler.runEntity(entity, () -> pet.getPetStats()
+                    .getCurrentLevel()
+                    .evolveTo(pet.getOwner(), forceEvolution, evolution)
             );
 
             return SkillResult.SUCCESS;

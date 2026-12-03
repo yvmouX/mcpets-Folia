@@ -2,23 +2,22 @@ package fr.nocsy.mcpets.data.livingpets;
 
 import java.util.Map;
 import java.util.List;
-import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import lombok.Getter;
 
-import org.bukkit.Bukkit;
-
 import org.jetbrains.annotations.NotNull;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PetMath;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 
 public class PetFoodBuff {
 
-    public static Map<Pet, List<PetFoodBuff>> runningBuffs = new HashMap<>();
+    public static Map<Pet, List<PetFoodBuff>> runningBuffs = new ConcurrentHashMap<>();
 
     @Getter
     private PetFoodType type;
@@ -56,9 +55,8 @@ public class PetFoodBuff {
     }
 
     private void runTask() {
-        List<PetFoodBuff> buffs = getBuffs(pet);
+        List<PetFoodBuff> buffs = runningBuffs.computeIfAbsent(pet, k -> new CopyOnWriteArrayList<>());
         buffs.add(this);
-        runningBuffs.put(pet, buffs);
 
         Debugger.send("§7Applying buff §a" + type.name() + "§7 on §6" + pet.getId() + "§7 for §a" + duration + "§7 ticks.");
         Debugger.send("§7Buff information: " +
@@ -68,9 +66,7 @@ public class PetFoodBuff {
                 "  \n§aOperator: §7" + operator.name() +
                 "  \n§aDuration: §7" + duration + "§7 ticks.");
 
-        PetFoodBuff instance = this;
-
-        Bukkit.getScheduler().runTaskLater(MCPets.getInstance(), instance::stop, duration);
+        FoliaScheduler.runGlobalLater(this::stop, duration);
     }
 
     public void stop() {
@@ -78,6 +74,9 @@ public class PetFoodBuff {
         if (buffs == null) return;
 
         buffs.remove(this);
+        if (buffs.isEmpty()) {
+            runningBuffs.remove(pet, buffs);
+        }
         Debugger.send("§7Buff §a" + type.name() + "§7 applied to §6" + pet.getId() + "§7 has §cexpired§7 after §a" + duration + "§7 ticks.");
     }
 

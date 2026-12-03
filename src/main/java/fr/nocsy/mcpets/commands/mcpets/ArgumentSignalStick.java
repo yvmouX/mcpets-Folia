@@ -6,6 +6,7 @@ import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -55,7 +56,12 @@ public class ArgumentSignalStick extends AArgument {
                 return;
             }
 
-            player.getInventory().addItem(pet.getSignalStick());
+            final ItemStack stick = pet.getSignalStick();
+            FoliaScheduler.runEntity(player, () -> {
+                if (player.isOnline()) {
+                    player.getInventory().addItem(stick);
+                }
+            });
         }
     }
 }

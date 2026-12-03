@@ -9,6 +9,7 @@ import fr.nocsy.mcpets.PPermission;
 import fr.nocsy.mcpets.commands.AArgument;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.livingpets.PetFood;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 
 public class ArgumentPetFood extends AArgument {
 
@@ -83,15 +84,19 @@ public class ArgumentPetFood extends AArgument {
             return;
         }
 
-        ItemStack item = petFood.getItemStack().clone();
-        item.setAmount(Math.min(amount, item.getMaxStackSize()));
-
-        while (amount > 0) {
-            ItemStack stack = item.clone();
-            stack.setAmount(Math.min(amount, stack.getMaxStackSize()));
-            target.getInventory().addItem(stack);
-            amount -= stack.getAmount();
-        }
+        final Player finalTarget = target;
+        final int finalAmount = amount;
+        final ItemStack baseItem = petFood.getItemStack().clone();
+        FoliaScheduler.runEntity(finalTarget, () -> {
+            if (!finalTarget.isOnline()) return;
+            int remaining = finalAmount;
+            while (remaining > 0) {
+                ItemStack stack = baseItem.clone();
+                stack.setAmount(Math.min(remaining, stack.getMaxStackSize()));
+                finalTarget.getInventory().addItem(stack);
+                remaining -= stack.getAmount();
+            }
+        });
     }
 
 }

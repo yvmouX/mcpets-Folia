@@ -1,10 +1,10 @@
 package fr.nocsy.mcpets.listeners.editor;
 
-import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.ItemsListConfig;
 import fr.nocsy.mcpets.data.editor.*;
 import fr.nocsy.mcpets.data.livingpets.PetFoodType;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PetAnnouncement;
 import fr.nocsy.mcpets.utils.PetMath;
 import org.bukkit.Bukkit;
@@ -13,29 +13,23 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Arrays;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class EditorConversationListener implements Listener {
 
     public void syncOpenEditor(Player p, EditorState newState) {
         final UUID uuid = p.getUniqueId();
-        // Run it sync otherwise it will not open
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                Player player = Bukkit.getPlayer(uuid);
-                if (player == null)
-                    return;
-                Editor editor = Editor.getEditor(player);
-                if (newState != null)
-                    editor.setState(newState);
-                editor.openEditor();
-            }
-        }.runTask(MCPets.getInstance());
+        FoliaScheduler.runEntity(p, () -> {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player == null || !player.isOnline())
+                return;
+            Editor editor = Editor.getEditor(player);
+            if (newState != null)
+                editor.setState(newState);
+            editor.openEditor();
+        });
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -104,27 +98,27 @@ public class EditorConversationListener implements Listener {
         }
 
         // This time we have the right value, let's parse it
-        Object value = conversation.output(entry);
+        final Object value = conversation.output(entry);
+        final EditorItems editorItem = conversation.getEditorItem();
 
-        // Fetch the edited field and save it
-        EditorItems editorItem = conversation.getEditorItem();
-        editorItem.setValue(value);
-        editorItem.save(p);
+        FoliaScheduler.runEntity(p, () -> {
+            if (!p.isOnline()) return;
 
-        conversation.end();
+            editorItem.setValue(value);
+            editorItem.save(p);
+            conversation.end();
 
-        // If we just created a pet, we reload MCPets
-        if (conversation.getEditorItem().getType().equals(EditorExpectationType.PET_CREATE)) {
-            Pet pet = Pet.getFromId(value.toString());
-            if (pet == null)
+            if (editorItem.getType().equals(EditorExpectationType.PET_CREATE)) {
+                Pet pet = Pet.getFromId(value.toString());
+                if (pet == null)
+                    return;
+                EditorEditing editing = EditorEditing.get(p);
+                editing.setPetId(pet.getId());
+                syncOpenEditor(p, EditorState.PET_EDITOR_EDIT);
                 return;
-            EditorEditing editing = EditorEditing.get(p);
-            editing.setPetId(pet.getId());
-            syncOpenEditor(p, EditorState.PET_EDITOR_EDIT);
-            return;
-        }
+            }
 
-        // Open back the editor
-        syncOpenEditor(p, null);
+            syncOpenEditor(p, null);
+        });
     }
 }

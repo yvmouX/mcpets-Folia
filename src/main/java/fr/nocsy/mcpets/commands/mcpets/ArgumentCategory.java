@@ -5,6 +5,7 @@ import fr.nocsy.mcpets.commands.AArgument;
 import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -49,7 +50,11 @@ public class ArgumentCategory extends AArgument {
                 return;
             }
 
-            category.openInventory(player, 0);
+            FoliaScheduler.runEntity(player, () -> {
+                if (player.isOnline()) {
+                    category.openInventory(player, 0);
+                }
+            });
         }
     }
 }
