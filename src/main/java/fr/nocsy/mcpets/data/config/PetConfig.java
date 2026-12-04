@@ -84,7 +84,7 @@ public class PetConfig extends AbstractConfig {
      */
     public static void loadPets(final String folderPath, final boolean clearPets) {
         if (clearPets) {
-            Bukkit.getConsoleSender().sendMessage("§9Loading pets... ");
+            Bukkit.getConsoleSender().sendMessage("§9正在加载宠物...");
             Pet.getObjectPets().clear();
         }
 
@@ -103,7 +103,7 @@ public class PetConfig extends AbstractConfig {
 
             if (petConfig.getPet() != null) {
                 if (Pet.getObjectPets().stream().anyMatch(pet -> pet.getId().equalsIgnoreCase(petConfig.getPet().getId())))
-                    Bukkit.getConsoleSender().sendMessage("  §c* " + petConfig.getPet().getId() + " could not be loaded: another pet with the same ID already exists.");
+                    Bukkit.getConsoleSender().sendMessage("  §c* " + petConfig.getPet().getId() + " 无法加载：已存在相同 ID 的宠物。");
                 else {
                     Debugger.send("  §7- " + petConfig.getPet().getId() + " loaded successfully.");
                     Pet.getObjectPets().add(petConfig.getPet());
@@ -404,7 +404,7 @@ public class PetConfig extends AbstractConfig {
             final String mythicMobId = getConfig().getString(key + ".MythicMob");
             final String skinPerm = getConfig().getString(key + ".Permission");
 
-            final ItemStack skinIcon = legacyItemRead(null, false, "", "§cSkin icon (not set)", key + ".Icon");
+            final ItemStack skinIcon = legacyItemRead(null, false, "", "§c皮肤图标（未设置）", key + ".Icon");
 
             PetSkin.load(key, pet, mythicMobId, skinPerm, skinIcon);
         }

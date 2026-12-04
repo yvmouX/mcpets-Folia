@@ -1350,7 +1350,7 @@ public class Pet {
             if (useMM) name = activeMob.getDisplayName();
             else {
                 name = GlobalConfig.getInstance().getDefaultName()
-                        .replace("%player%", Optional.ofNullable(Bukkit.getOfflinePlayer(owner).getName()).orElse("Unknown"))
+                        .replace("%player%", Optional.ofNullable(Bukkit.getOfflinePlayer(owner).getName()).orElse("未知"))
                         .replace("%pet_id%", id)
                         .replace("%pet_name%", icon.getItemMeta().getDisplayName());
             }
@@ -1377,7 +1377,7 @@ public class Pet {
                 final Entity petEntity = activeMob.getEntity().getBukkitEntity();
                 if (currentName == null || currentName.equalsIgnoreCase(Language.TAG_TO_REMOVE_NAME.getMessage())) {
                     final Component customName = Utils.toComponent(GlobalConfig.getInstance().getDefaultName()
-                            .replace("%player%", Optional.ofNullable(Bukkit.getOfflinePlayer(owner).getName()).orElse("Unknown"))
+                            .replace("%player%", Optional.ofNullable(Bukkit.getOfflinePlayer(owner).getName()).orElse("未知"))
                             .replace("%pet_id%", id)
                             .replace("%pet_name%", icon.getItemMeta().getDisplayName()));
 
@@ -1605,7 +1605,7 @@ public class Pet {
      */
     public ItemStack buildItem(ItemStack item, final boolean showStats, final String localizedName, String iconName, final List<String> description, final String materialType, final int customModelData, final String textureBase64, final String itemModel, final String tooltipStyle) {
         final Material mat = materialType != null ? Material.getMaterial(materialType) : null;
-        if (iconName == null) iconName = "§cUndefined";
+        if (iconName == null) iconName = "§c未定义";
         iconName = Utils.applyPlaceholders(owner, iconName);
 
         final List<Component> desc = new ArrayList<>();

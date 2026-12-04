@@ -32,14 +32,14 @@ public enum EditorItems {
     UNKNOWN(UNKNOWN(), null, null, null, null, false),
     FILLER(FILLER(), null, null, null, null, false),
 
-    BACK_TO_GLOBAL_SELECTION(BACK_TO_ITEM("global menu"), null, null, null, EditorState.GLOBAL_EDITOR, false),
-    BACK_TO_PET_SELECTION(BACK_TO_ITEM("pet selection menu"), null, null, null, EditorState.PET_EDITOR, false),
-    BACK_TO_PET_EDIT(BACK_TO_ITEM("pet editor"), null, null, null, EditorState.PET_EDITOR_EDIT, false),
-    BACK_TO_PET_LEVELS_EDIT(BACK_TO_ITEM("pet levels"), null, null, null, EditorState.PET_EDITOR_LEVELS, false),
-    BACK_TO_PET_SKINS_EDIT(BACK_TO_ITEM("pet skins"), null, null, null, EditorState.PET_EDITOR_SKINS, false),
-    BACK_TO_CATEGORIES_EDIT(BACK_TO_ITEM("categories"), null, null, null, EditorState.CATEGORY_EDITOR, false),
-    BACK_TO_ITEM_EDITOR(BACK_TO_ITEM("items"), null, null, null, EditorState.ITEM_EDITOR, false),
-    BACK_TO_PETFOOD_EDITOR(BACK_TO_ITEM("pet foods"), null, null, null, EditorState.PETFOOD_EDITOR, false),
+    BACK_TO_GLOBAL_SELECTION(BACK_TO_ITEM("主菜单"), null, null, null, EditorState.GLOBAL_EDITOR, false),
+    BACK_TO_PET_SELECTION(BACK_TO_ITEM("宠物选择菜单"), null, null, null, EditorState.PET_EDITOR, false),
+    BACK_TO_PET_EDIT(BACK_TO_ITEM("宠物编辑"), null, null, null, EditorState.PET_EDITOR_EDIT, false),
+    BACK_TO_PET_LEVELS_EDIT(BACK_TO_ITEM("宠物等级"), null, null, null, EditorState.PET_EDITOR_LEVELS, false),
+    BACK_TO_PET_SKINS_EDIT(BACK_TO_ITEM("宠物皮肤"), null, null, null, EditorState.PET_EDITOR_SKINS, false),
+    BACK_TO_CATEGORIES_EDIT(BACK_TO_ITEM("分类列表"), null, null, null, EditorState.CATEGORY_EDITOR, false),
+    BACK_TO_ITEM_EDITOR(BACK_TO_ITEM("物品列表"), null, null, null, EditorState.ITEM_EDITOR, false),
+    BACK_TO_PETFOOD_EDITOR(BACK_TO_ITEM("宠物食物"), null, null, null, EditorState.PETFOOD_EDITOR, false),
 
     // Default selection menu
     CONFIG_EDITOR(CONFIG_EDITOR(), null, null, null, EditorState.CONFIG_EDITOR, false),
@@ -73,10 +73,10 @@ public enum EditorItems {
 
     // Pet editor
     PET_EDITOR_EDIT_PET(UNKNOWN(), null, null, EditorExpectationType.PET, null, false),
-    PET_EDITOR_CREATE_NEW(CREATE_NEW_ITEM("pet", Material.MAGMA_CUBE_SPAWN_EGG), null, null, EditorExpectationType.PET_CREATE, null, false),
+    PET_EDITOR_CREATE_NEW(CREATE_NEW_ITEM("宠物", Material.MAGMA_CUBE_SPAWN_EGG), null, null, EditorExpectationType.PET_CREATE, null, false),
     PAGE_SELECTOR(PAGE_SELECTOR(), null, null, EditorExpectationType.PAGE_SELECTOR, null, false),
 
-    PET_EDITOR_DELETE(DELETE("pet"), null, null, EditorExpectationType.PET_DELETE, null, false),
+    PET_EDITOR_DELETE(DELETE("宠物"), null, null, EditorExpectationType.PET_DELETE, null, false),
     PET_EDITOR_LEVELS(PET_EDITOR_LEVELS(), null, null, null, EditorState.PET_EDITOR_LEVELS, false),
     PET_EDITOR_SKINS(PET_EDITOR_SKINS(), null, null, null, EditorState.PET_EDITOR_SKINS, false),
 
@@ -100,8 +100,8 @@ public enum EditorItems {
     PET_EDITOR_GET_SIGNAL_STICK_FROM_MENU(PET_EDITOR_GET_SIGNAL_STICK_FROM_MENU(), "Signals.Item.GetFromMenu", null, EditorExpectationType.BOOLEAN, null, true),
     // Pet editor - Levels
     PET_EDITOR_EDIT_LEVEL(UNKNOWN(), null, null, EditorExpectationType.PET_LEVEL_EDIT, null, false),
-    PET_EDITOR_EDIT_LEVEL_DELETE(DELETE("level"), null, null, EditorExpectationType.PET_LEVEL_DELETE, null, false),
-    PET_EDITOR_LEVEL_CREATE_NEW(CREATE_NEW_ITEM("level", Material.EXPERIENCE_BOTTLE), null, null, EditorExpectationType.PET_LEVEL_CREATE, null, false),
+    PET_EDITOR_EDIT_LEVEL_DELETE(DELETE("等级"), null, null, EditorExpectationType.PET_LEVEL_DELETE, null, false),
+    PET_EDITOR_LEVEL_CREATE_NEW(CREATE_NEW_ITEM("等级", Material.EXPERIENCE_BOTTLE), null, null, EditorExpectationType.PET_LEVEL_CREATE, null, false),
     PET_EDITOR_EDIT_LEVEL_NAME(PET_EDITOR_LEVEL_NAME(), "Levels.%path%.Name", null, EditorExpectationType.STRING, null, false),
     PET_EDITOR_EDIT_LEVEL_EXP_THRESHOLD(PET_EDITOR_LEVEL_EXP_THRESHOLD(), "Levels.%path%.ExperienceThreshold", null, EditorExpectationType.POSITIVE_INT, null, false),
     PET_EDITOR_EDIT_LEVEL_MAX_HEALTH(PET_EDITOR_LEVEL_MAX_HEALTH(), "Levels.%path%.MaxHealth", null, EditorExpectationType.POSITIVE_INT, null, false),
@@ -120,8 +120,8 @@ public enum EditorItems {
     PET_EDITOR_EDIT_LEVEL_EVOLUTION_REMOVE_ACCESS(PET_EDITOR_LEVEL_EVOLUTION_REMOVE_ACCESS(), "Levels.%path%.Evolution.RemoveAccess", null, EditorExpectationType.BOOLEAN, null, true),
     // Pet editor - Skins
     PET_EDITOR_EDIT_SKIN(UNKNOWN(), null, null, EditorExpectationType.PET_SKIN_EDIT, null, false),
-    PET_EDITOR_EDIT_SKIN_DELETE(DELETE("skin"), null, null, EditorExpectationType.PET_SKIN_DELETE, null, false),
-    PET_EDITOR_SKIN_CREATE_NEW(CREATE_NEW_ITEM("skin", Material.LEATHER), null, null, EditorExpectationType.PET_SKIN_CREATE, null, false),
+    PET_EDITOR_EDIT_SKIN_DELETE(DELETE("皮肤"), null, null, EditorExpectationType.PET_SKIN_DELETE, null, false),
+    PET_EDITOR_SKIN_CREATE_NEW(CREATE_NEW_ITEM("皮肤", Material.LEATHER), null, null, EditorExpectationType.PET_SKIN_CREATE, null, false),
     PET_EDITOR_EDIT_SKIN_ICON(UNKNOWN(), "%path%.Icon.Raw", null, EditorExpectationType.ITEM, null, false),
     PET_EDITOR_EDIT_SKIN_MYTHICMOB(PET_EDITOR_SKIN_MYTHICMOB(), "%path%.MythicMob", null, EditorExpectationType.MYTHICMOB, null, false),
     PET_EDITOR_EDIT_SKIN_PERMISSION(PET_EDITOR_SKIN_PERMISSION(), "%path%.Permission", null, EditorExpectationType.STRING, null, true),
@@ -129,8 +129,8 @@ public enum EditorItems {
     // Category editor
     CATEGORY_EDITOR_EDIT_CATEGORY(UNKNOWN(), null, null, EditorExpectationType.CATEGORY_EDIT, null, false),
 
-    CATEGORY_EDITOR_CATEGORY_CREATE(CREATE_NEW_ITEM("category", Material.KNOWLEDGE_BOOK), null, null, EditorExpectationType.CATEGORY_CREATE, null, false),
-    CATEGORY_EDITOR_CATEGORY_DELETE(DELETE("category"), null, null, EditorExpectationType.CATEGORY_DELETE, null, false),
+    CATEGORY_EDITOR_CATEGORY_CREATE(CREATE_NEW_ITEM("分类", Material.KNOWLEDGE_BOOK), null, null, EditorExpectationType.CATEGORY_CREATE, null, false),
+    CATEGORY_EDITOR_CATEGORY_DELETE(DELETE("分类"), null, null, EditorExpectationType.CATEGORY_DELETE, null, false),
 
     CATEGORY_EDITOR_CATEGORY_EDIT_ID(CATEGORY_EDITOR_CATEGORY_EDIT_ID(), "Id", null, EditorExpectationType.STRING, null, false),
     CATEGORY_EDITOR_CATEGORY_EDIT_ICON(UNKNOWN(), "Icon", null, EditorExpectationType.ITEM, null, false),
@@ -143,16 +143,16 @@ public enum EditorItems {
 
     // Items editor
     ITEMS_EDIT(UNKNOWN(), "%path%", ItemsListConfig.getInstance().getFullPath(), EditorExpectationType.ITEM_EDIT, null, false),
-    ITEMS_DELETE(DELETE("item"), null, null, EditorExpectationType.ITEM_DELETE, null, false),
-    ITEMS_CREATE(CREATE_NEW_ITEM("item", Material.EMERALD), "%path%", ItemsListConfig.getInstance().getFullPath(), EditorExpectationType.ITEM_CREATE, null, false),
+    ITEMS_DELETE(DELETE("物品"), null, null, EditorExpectationType.ITEM_DELETE, null, false),
+    ITEMS_CREATE(CREATE_NEW_ITEM("物品", Material.EMERALD), "%path%", ItemsListConfig.getInstance().getFullPath(), EditorExpectationType.ITEM_CREATE, null, false),
     ITEMS_EDIT_ID(ITEMS_EDIT_ID(), "%path%", ItemsListConfig.getInstance().getFullPath(), EditorExpectationType.ITEM_SECTION_ID, null, false),
     ITEMS_EDIT_ITEM(UNKNOWN(), "%path%", ItemsListConfig.getInstance().getFullPath(), EditorExpectationType.ITEM, null, false),
 
     // Pet food
     PETFOOD_EDITOR_EDIT(UNKNOWN(), null, "petfoods", EditorExpectationType.PETFOOD_EDIT, null, false),
-    PETFOOD_EDITOR_EDIT_CREATE(CREATE_NEW_ITEM("pet food", Material.COOKED_CHICKEN), null, "petfoods", EditorExpectationType.PETFOOD_CREATE, null, false),
+    PETFOOD_EDITOR_EDIT_CREATE(CREATE_NEW_ITEM("宠物食物", Material.COOKED_CHICKEN), null, "petfoods", EditorExpectationType.PETFOOD_CREATE, null, false),
 
-    PETFOOD_EDITOR_EDIT_DELETE(DELETE("pet food"), null, "petfoods", EditorExpectationType.PETFOOD_DELETE, null, false),
+    PETFOOD_EDITOR_EDIT_DELETE(DELETE("宠物食物"), null, "petfoods", EditorExpectationType.PETFOOD_DELETE, null, false),
     PETFOOD_EDITOR_EDIT_ID(PETFOOD_EDITOR_EDIT_ID(), "%path%", "petfoods", EditorExpectationType.PETFOOD_ID, null, false),
     PETFOOD_EDITOR_EDIT_ITEM_ID(UNKNOWN(), "%path%.ItemId", "petfoods", EditorExpectationType.ITEM_ID_OR_MATERIAL, null, false),
     PETFOOD_EDITOR_EDIT_TYPE(PETFOOD_EDITOR_EDIT_TYPE(), "%path%.Type", "petfoods", EditorExpectationType.PETFOOD_TYPE, null, false),
@@ -331,6 +331,14 @@ public enum EditorItems {
     }
 
 
+    public String getDisplayLabel() {
+        if (this.item != null && this.item.hasItemMeta() && this.item.getItemMeta().hasDisplayName()) {
+            final String plain = Utils.stripColors(this.item.getItemMeta().getDisplayName());
+            if (!plain.isBlank()) return plain;
+        }
+        return this.id.replace("_", " ").toLowerCase();
+    }
+
     public void toggleBooleanValue() {
         if (this.type == null)
             return;
@@ -363,21 +371,21 @@ public enum EditorItems {
                         }
                     }
                     else {
-                        newLores.add("§cempty");
+                        newLores.add("§c空");
                     }
 
                 }
                 else {
-                    String valueStr = value == null ? "§6default (not set)" : value.toString();
+                    String valueStr = value == null ? "§6默认（未设置）" : value.toString();
 
                     if (value == null && this.type == EditorExpectationType.BOOLEAN)
                         valueStr = "false";
 
                     // Just some cute formatting for lores
                     if (valueStr.equalsIgnoreCase("true"))
-                        valueStr = "§a" + value;
+                        valueStr = "§a开启";
                     else if (valueStr.equalsIgnoreCase("false"))
-                        valueStr = "§c" + false;
+                        valueStr = "§c关闭";
 
                     if (Utils.isNumeric(valueStr))
                         valueStr = "§b" + valueStr;
@@ -389,7 +397,7 @@ public enum EditorItems {
 
         if (resetable) {
             newLores.add(" ");
-            newLores.add("§cSHIFT + click§7 to §creset§7 the value.");
+            newLores.add("§cShift + 左键§7 可§c重置§7该配置项。");
         }
 
         meta.setLore(newLores);
@@ -427,7 +435,7 @@ public enum EditorItems {
     private static ItemStack UNKNOWN() {
         final ItemStack it = new ItemStack(Material.BARRIER);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§cUnknown item");
+        meta.setDisplayName("§c未知物品");
         it.setItemMeta(meta);
         return it;
     }
@@ -443,11 +451,11 @@ public enum EditorItems {
     private static ItemStack BACK_TO_ITEM(final String where) {
         final ItemStack it = new ItemStack(Material.PAPER);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§cBack to " + where);
+        meta.setDisplayName("§c返回" + where);
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to go back to the " + where + ".");
+        lores.add("§7点击返回" + where + "。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -460,11 +468,11 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR() {
         final ItemStack it = new ItemStack(Material.MOJANG_BANNER_PATTERN);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Edit configuration");
+        meta.setDisplayName("§6全局配置");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit the config options.");
+        lores.add("§7点击编辑插件全局配置。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -474,11 +482,11 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR() {
         final ItemStack it = new ItemStack(Material.MAGMA_CUBE_SPAWN_EGG);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Edit pets");
+        meta.setDisplayName("§6宠物管理");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit/create pets.");
+        lores.add("§7点击编辑或新建宠物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -488,11 +496,11 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Edit categories");
+        meta.setDisplayName("§6分类管理");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit/create categories.");
+        lores.add("§7点击编辑或新建分类。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -502,11 +510,11 @@ public enum EditorItems {
     private static ItemStack ITEM_EDITOR() {
         final ItemStack it = new ItemStack(Material.EMERALD);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Edit items");
+        meta.setDisplayName("§6物品管理");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit/add items.");
+        lores.add("§7点击编辑或添加自定义物品。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -516,11 +524,11 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR() {
         final ItemStack it = new ItemStack(Material.COOKED_CHICKEN);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Edit pet food");
+        meta.setDisplayName("§6宠物食物管理");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit/add pet food.");
+        lores.add("§7点击编辑或添加宠物食物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -533,13 +541,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_PREFIX() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Prefix");
+        meta.setDisplayName("§6消息前缀");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit the plugin's prefix.");
+        lores.add("§7点击修改插件消息前缀。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -549,14 +557,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_DEFAULT_NAME() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Default pet name");
+        meta.setDisplayName("§6宠物默认名称");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the name of the pet when");
-        lores.add("§7none is set.");
+        lores.add("§7设置未自定义昵称时的宠物默认名称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -566,14 +573,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_USE_DEFAULT_MYTHICMOBS_NAMES() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Use default MythicMobs name");
+        meta.setDisplayName("§6使用 MythicMobs 默认名称");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the MythicMobs name should");
-        lores.add("§7show up as the default name.");
+        lores.add("§7是否使用 MythicMobs 怪物名称作为默认名称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -583,14 +589,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_OVERRIDE_DEFAULT_NAME() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Override default name");
+        meta.setDisplayName("§6覆盖默认名称");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether renaming the pet should override");
-        lores.add("§7the default name when it's empty.");
+        lores.add("§7清除宠物昵称时是否覆盖默认名称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -600,13 +605,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_RIGHT_CLICK_TO_OPEN_MENU() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Right click to open menu");
+        meta.setDisplayName("§6右键打开交互菜单");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the menu should open on right click.");
+        lores.add("§7右键宠物时是否打开交互菜单。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -616,13 +621,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_LEFT_CLICK_TO_OPEN_MENU() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Left click to open menu");
+        meta.setDisplayName("§6左键打开交互菜单");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the menu should open on left click.");
+        lores.add("§7左键宠物时是否打开交互菜单。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -632,14 +637,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_SNEAKMODE() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Sneak mode to open menu");
+        meta.setDisplayName("§6潜行打开菜单");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether sneaking is required");
-        lores.add("§7to open the menu when interacting.");
+        lores.add("§7与宠物交互时是否需要潜行才能打开菜单。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -649,13 +653,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_NAMEABLE() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Nameable");
+        meta.setDisplayName("§6允许重命名");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether all pets can have custom names.");
+        lores.add("§7是否允许玩家为宠物自定义昵称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -665,15 +669,14 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_MOUNTABLE() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Override default name");
+        meta.setDisplayName("§6允许骑乘");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether all pets should be mountable");
-        lores.add("§7by default, if the feature is enabled");
-        lores.add("§7and parameterized for the pet.");
+        lores.add("§7全局开启或关闭宠物骑乘功能");
+        lores.add("§7（需宠物自身也配置为可骑乘）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -683,14 +686,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_DISTANCE_TELEPORT() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Distance before teleport");
+        meta.setDisplayName("§6传送跟随距离");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the minimum distance before the");
-        lores.add("§7pet is teleported back to its owner.");
+        lores.add("§7宠物与主人超过该距离后自动传送回身边。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -700,14 +702,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_MAX_NAME_LENGTH() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Max name length");
+        meta.setDisplayName("§6昵称最大长度");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the maximum length of a");
-        lores.add("§7custom pet name.");
+        lores.add("§7设置宠物自定义昵称允许的最大字数。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -717,14 +718,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_INVENTORY_SIZE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Summoning Inventory size");
+        meta.setDisplayName("§6召唤菜单格子数");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the size of the inventory to a given");
-        lores.add("§7value, or -1 for adaptive inventory.");
+        lores.add("§7设置箱子菜单大小，填 -1 表示自适应大小。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -734,14 +734,14 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_ENABLE_CLICK_BACK_TO_MENU() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Enable click back to menu (category)");
+        meta.setDisplayName("§6点击界面外返回分类");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether clicking outside a category menu");
-        lores.add("§7should open back the category selection.");
+        lores.add("§7在分类箱子菜单中点击界面外部时");
+        lores.add("§7是否返回上一级分类选择界面。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -751,14 +751,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_ACTIVATE_BACK_MENU_ICON() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Activate back menu icon");
+        meta.setDisplayName("§6显示返回菜单按钮");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the \"back to menu\" icon should");
-        lores.add("§7show up in the interaction menu.");
+        lores.add("§7交互菜单中是否显示「返回菜单」按钮。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -768,14 +767,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_DISMOUNT_ON_DAMAGED() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Dismount on damaged");
+        meta.setDisplayName("§6受伤自动下骑");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the player should be dismounted");
-        lores.add("§7when taking damages.");
+        lores.add("§7玩家受到伤害时是否自动从宠物上下来。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -785,14 +783,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_PERCENT_HEALTH_ON_RESPAWN() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Percent health on respawn");
+        meta.setDisplayName("§6复活恢复血量比例");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Percentage of health restored to the pet");
-        lores.add("§7restored after dying (living pet).");
+        lores.add("§7成长宠物死亡复活后恢复的最大生命百分比。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -802,14 +799,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_AUTO_SAVE_DELAY() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Auto-save database delay");
+        meta.setDisplayName("§6数据库自动保存间隔");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7How long before the database should save");
-        lores.add("§7on a regular basis.");
+        lores.add("§7设置定期自动保存数据的间隔（秒）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -819,14 +815,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_DEFAULT_RESPAWN_COOLDOWN() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Default respawn cooldown");
+        meta.setDisplayName("§6默认复活冷却");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7How long before the pet should be revived");
-        lores.add("§7by default (living pet).");
+        lores.add("§7成长宠物死亡后的默认复活冷却时间（秒）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -836,14 +831,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_GLOBAL_RESPAWN_COOLDOWN() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Global respawn cooldown");
+        meta.setDisplayName("§6全局复活冷却");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the player can not summon ANY pet");
-        lores.add("§7while being on cooldown.");
+        lores.add("§7处于复活冷却期间是否禁止召唤任何宠物。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -853,14 +847,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_GLOBAL_AUTORESPAWN() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Autorespawn");
+        meta.setDisplayName("§6死亡后自动复活召唤");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether when a pet dies, it is respawned");
-        lores.add("§7automatically at the player's side after reborn.");
+        lores.add("§7宠物死亡冷却结束后是否自动在玩家身边重新召唤。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -870,14 +863,13 @@ public enum EditorItems {
     private static ItemStack CONFIG_EDITOR_DISABLE_INVENTORY_WHILE_SIGNAL_STICK() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Disable inventory while signal stick");
+        meta.setDisplayName("§6手持指令棒时禁用交互菜单");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the inventory should be accessible while");
-        lores.add("§7clicking the pet with a signal stick.");
+        lores.add("§7手持指令棒点击宠物时是否阻止打开交互菜单。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -902,7 +894,7 @@ public enum EditorItems {
 
         final ArrayList<String> lores = (ArrayList<String>) og_lores;
         lores.add(" ");
-        lores.add("§eClick to edit that pet.");
+        lores.add("§e点击编辑此宠物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -924,13 +916,13 @@ public enum EditorItems {
         if (og_lores == null)
             og_lores = new ArrayList<>();
 
-        if (og_lores.contains("§eClick with an item on that icon"))
+        if (og_lores.contains("§e拖拽物品点击此图标"))
             return this;
 
         final ArrayList<String> lores = (ArrayList<String>) og_lores;
         lores.add(" ");
-        lores.add("§eClick with an item on that icon");
-        lores.add("§eto replace the pet icon.");
+        lores.add("§e拖拽物品点击此图标");
+        lores.add("§e即可替换宠物图标。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -947,8 +939,8 @@ public enum EditorItems {
             it = (ItemStack) ((ItemStack) value).clone();
         }
         final ItemMeta meta = it.getItemMeta();
-        if (meta.getDisplayName().equals("§cUndefined"))
-            meta.setDisplayName("§6Signal stick");
+        if (meta.getDisplayName().equals("§c未定义") || meta.getDisplayName().equals("§cUndefined"))
+            meta.setDisplayName("§6指令棒");
 
         List<String> og_lores = it.getItemMeta().getLore();
         if (og_lores == null)
@@ -956,8 +948,8 @@ public enum EditorItems {
 
         final ArrayList<String> lores = (ArrayList<String>) og_lores;
         lores.add(" ");
-        lores.add("§eClick with an item on that icon");
-        lores.add("§eto replace the signal stick.");
+        lores.add("§e拖拽物品点击此图标");
+        lores.add("§e即可替换指令棒物品。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -970,12 +962,12 @@ public enum EditorItems {
     private static ItemStack PAGE_SELECTOR() {
         final ItemStack it = new ItemStack(Material.ARROW);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§aPage selector");
+        meta.setDisplayName("§a翻页");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§cLeft§7 click to go on the previous page");
-        lores.add("§aRight§7 click to go on the next page");
+        lores.add("§c左键§7 前往上一页");
+        lores.add("§a右键§7 前往下一页");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -985,11 +977,11 @@ public enum EditorItems {
     private static ItemStack CREATE_NEW_ITEM(final String what, final Material type) {
         final ItemStack it = new ItemStack(type);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§aCreate a new " + what);
+        meta.setDisplayName("§a新建" + what);
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to create a new " + what + ".");
+        lores.add("§7点击创建一个新的" + what + "。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -999,13 +991,13 @@ public enum EditorItems {
     private static ItemStack DELETE(final String what) {
         final ItemStack it = new ItemStack(Material.BARRIER);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§cDelete the " + what);
+        meta.setDisplayName("§c删除此" + what);
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§cSHIFT§7 + Click to delete the " + what + ".");
+        lores.add("§cShift + 左键§7 删除此" + what + "。");
         lores.add(" ");
-        lores.add("§c§lWARNING: this is permanent.");
+        lores.add("§c§l警告：此操作不可撤销！");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1015,13 +1007,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_MYTHICMOB() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6MythicMob");
+        meta.setDisplayName("§6MythicMob ID");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the MythicMob that handles the pet.");
+        lores.add("§7设置此宠物对应的 MythicMob 怪物 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1031,14 +1023,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_PERMISSION() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Permission");
+        meta.setDisplayName("§6解锁权限");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the permission that enables");
-        lores.add("§7to unlock the pet.");
+        lores.add("§7设置解锁并召唤此宠物所需的权限节点。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1048,15 +1039,14 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_MOUNTABLE() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Mountable");
+        meta.setDisplayName("§6可骑乘");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether or not the pet is mountable.");
-        lores.add("§7This requires the pet to have a \"mount\" bone");
-        lores.add("§7within the Blockbench file (check wiki).");
+        lores.add("§7此宠物是否允许骑乘");
+        lores.add("§7（模型中需包含骑乘骨骼，详见 Wiki）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1066,14 +1056,14 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_MOUNT_TYPE() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Mount type");
+        meta.setDisplayName("§6骑乘类型");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the mount type of the pet.");
-        lores.add("§7Only active if the pet is mountable.");
+        lores.add("§7设置宠物骑乘方式（walking / flying）");
+        lores.add("§7仅在开启可骑乘时生效。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1083,14 +1073,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_DESPAWN_ON_DISMOUNT() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Despawn on Dismount");
+        meta.setDisplayName("§6下骑自动收回");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the player should be dismounted");
-        lores.add("§7of the pet when it is despawned.");
+        lores.add("§7玩家从宠物上下来时是否自动收回宠物。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1100,14 +1089,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_AUTORIDE() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Auto-ride");
+        meta.setDisplayName("§6召唤自动骑乘");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the player should automatically");
-        lores.add("§7ride its pet when it's spawned.");
+        lores.add("§7召唤此宠物时玩家是否自动骑乘上去。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1117,14 +1105,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_MOUNT_PERMISSION() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Mount permission");
+        meta.setDisplayName("§6骑乘权限");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a permission to allow the player");
-        lores.add("§7to ride the mount (if mounting enabled)");
+        lores.add("§7设置骑乘该宠物所需的额外权限节点。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1134,13 +1121,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_DESPAWN_SKILL() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Despawn skill");
+        meta.setDisplayName("§6收回技能");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set an optional despawn skill.");
+        lores.add("§7设置宠物被收回时触发的 MythicMobs 技能（可选）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1150,14 +1137,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_DISTANCE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Come back distance");
+        meta.setDisplayName("§6开始跟随距离");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the minimum distance before the pet");
-        lores.add("§7comes back to the owner.");
+        lores.add("§7宠物与主人超过该距离后开始走回主人身边。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1167,14 +1153,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SPAWN_RANGE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Spawn range");
+        meta.setDisplayName("§6召唤随机半径");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the radius in which the pet is");
-        lores.add("§7potentially being spawned into.");
+        lores.add("§7设置宠物在主人周围随机生成的半径范围。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1184,14 +1169,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_COMING_BACK_RANGE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Close up come back distance");
+        meta.setDisplayName("§6停止跟随距离");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set distance at which the pets stands");
-        lores.add("§7once it is close enough to the owner");
+        lores.add("§7宠物靠近主人到该距离内时停下待命。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1201,13 +1185,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_INVENTORY_SIZE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Inventory size");
+        meta.setDisplayName("§6宠物背包大小");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a size for the pet inventory.");
+        lores.add("§7设置宠物背包格子数（9 的倍数，0 表示无背包）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1217,14 +1201,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_TAMING_PROGRESS_SKILL() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Taming - Progress skill");
+        meta.setDisplayName("§6驯服 - 进度技能");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a skill for when a player");
-        lores.add("§7tames the pet.");
+        lores.add("§7设置玩家喂食驯服宠物时触发的技能。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1234,14 +1217,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_TAMING_FINISHED_SKILL() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Taming - Finished skill");
+        meta.setDisplayName("§6驯服 - 完成技能");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a skill for when a player");
-        lores.add("§7has finished taming the pet.");
+        lores.add("§7设置玩家完成驯服时触发的技能。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1251,14 +1233,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_ICON() {
         final ItemStack it = new ItemStack(Material.END_CRYSTAL);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6MythicMob");
+        meta.setDisplayName("§6宠物图标");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the icon that represents the pet.");
+        lores.add("§7设置该宠物的展示图标。");
         lores.add(" ");
-        lores.add("§7Click it with an item from your inventory");
-        lores.add("§7to modify the current item.");
+        lores.add("§7用背包中的物品点击此槽位即可替换。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1268,14 +1249,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SIGNALS() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Signals");
+        meta.setDisplayName("§6指令信号列表");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the list of signals that");
-        lores.add("§7can be casted using the signal stick.");
+        lores.add("§7设置可通过指令棒施放的信号列表。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1285,14 +1265,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SIGNAL_STICK() {
         final ItemStack it = new ItemStack(Material.BLAZE_ROD);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Signal stick");
+        meta.setDisplayName("§6指令棒物品");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the signal stick item.");
+        lores.add("§7设置宠物对应的指令棒物品。");
         lores.add(" ");
-        lores.add("§7Click it with an item from your inventory");
-        lores.add("§7to modify the current item.");
+        lores.add("§7用背包中的物品点击此槽位即可替换。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1302,14 +1281,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_GET_SIGNAL_STICK_FROM_MENU() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Signal stick from menu");
+        meta.setDisplayName("§6菜单获取指令棒");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the signal stick is accessible");
-        lores.add("§7in the interaction menu directly.");
+        lores.add("§7是否允许在宠物交互菜单中直接领取指令棒。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1319,11 +1297,11 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SKINS() {
         final ItemStack it = new ItemStack(Material.LEATHER);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Skins");
+        meta.setDisplayName("§6皮肤设置");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Add/Delete skins for that pet.");
+        lores.add("§7添加、编辑或删除此宠物的皮肤。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1333,11 +1311,11 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVELS() {
         final ItemStack it = new ItemStack(Material.EXPERIENCE_BOTTLE);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Living pet features");
+        meta.setDisplayName("§6成长与等级系统");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Add/Edit living pet features.");
+        lores.add("§7添加或编辑此宠物的成长等级与属性。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1357,9 +1335,9 @@ public enum EditorItems {
         meta.setDisplayName("§a" + level.getLevelName());
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Experience threshold: §a" + level.getExpThreshold());
+        lores.add("§7升级经验阈值：§a" + level.getExpThreshold());
         lores.add(" ");
-        lores.add("§eClick to edit that level.");
+        lores.add("§e点击编辑此等级。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1374,13 +1352,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_NAME() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Level name");
+        meta.setDisplayName("§6等级名称");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the display name of the level.");
+        lores.add("§7设置该等级的显示名称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1390,15 +1368,14 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_EXP_THRESHOLD() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Experience threshold");
+        meta.setDisplayName("§6经验阈值");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the minimum experience value");
-        lores.add("§7for the pet to access that level.");
-        lores.add("§cNote that the first level starts at 0 XP");
+        lores.add("§7设置宠物达到该等级所需的最低经验值。");
+        lores.add("§c注意：第一级应从 0 经验开始。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1408,13 +1385,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_MAX_HEALTH() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Maximum health");
+        meta.setDisplayName("§6最大生命值");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the pet's health.");
+        lores.add("§7设置宠物在该等级的最大生命值。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1424,14 +1401,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_REGENERATION() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Regeneration");
+        meta.setDisplayName("§6生命恢复");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the regeneration of health");
-        lores.add("§7over time. §c(health/second)");
+        lores.add("§7设置宠物的生命自然恢复速度。§c（生命/秒）");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1441,14 +1417,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_RESISTANCE_MODIFIER() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Resistance modifier");
+        meta.setDisplayName("§6抗性修正");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the by how much the damage received");
-        lores.add("§7are divided by.");
+        lores.add("§7设置宠物受到伤害时的减伤除数倍率。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1458,16 +1433,14 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_DAMAGE_MODIFIER() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Damage modifier");
+        meta.setDisplayName("§6伤害修正");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set by how much the damage done by");
-        lores.add("§7the pet can be multiplicated by.");
-        lores.add("§cThis is not automatic and should be used");
-        lores.add("§cas a placeholder in MythicMobs (see wiki)");
+        lores.add("§7设置宠物造成伤害的乘算倍率。");
+        lores.add("§c此项不会自动生效，需在 MythicMobs 中通过占位符调用。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1477,16 +1450,14 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_POWER() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Power modifier");
+        meta.setDisplayName("§6技能威力修正");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set by how much the spell power done of");
-        lores.add("§7the pet can be multiplicated by.");
-        lores.add("§cThis is not automatic and should be used");
-        lores.add("§cas a placeholder in MythicMobs (see wiki)");
+        lores.add("§7设置宠物技能威力的乘算倍率。");
+        lores.add("§c此项不会自动生效，需在 MythicMobs 中通过占位符调用。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1496,14 +1467,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_COOLDOWN_RESPAWN() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Cooldown - Respawn");
+        meta.setDisplayName("§6冷却 - 复活");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set how long before the pet can");
-        lores.add("§7be respawned after dying.");
+        lores.add("§7设置宠物死亡后再次召唤的冷却时间（秒）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1513,14 +1483,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_COOLDOWN_REVOKE() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Cooldown - Revoke");
+        meta.setDisplayName("§6冷却 - 收回");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set how long before the pet can");
-        lores.add("§7be respawned after being revoked.");
+        lores.add("§7设置宠物被收回后再次召唤的冷却时间（秒）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1530,14 +1499,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_INVENTORY_EXTENSION() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Inventory extension");
+        meta.setDisplayName("§6背包扩容");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set how many more slots are unlocked");
-        lores.add("§7in the pet inventory at that level.");
+        lores.add("§7设置宠物达到该等级时额外解锁的背包格子数。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1547,14 +1515,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_ANNOUNCEMENT_TEXT() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Announcement - Text");
+        meta.setDisplayName("§6升级公告 - 文本");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a text to be announced when");
-        lores.add("§7the pet evolves.");
+        lores.add("§7设置宠物升级/进化时展示的公告文本。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1564,13 +1531,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_ANNOUNCEMENT_TYPE() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Announcement - Type");
+        meta.setDisplayName("§6升级公告 - 类型");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the announcement type.");
+        lores.add("§7设置公告的展示方式（CHAT / TITLE / ACTIONBAR）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1580,14 +1547,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_ANNOUNCEMENT_SKILL() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Announcement - Skill");
+        meta.setDisplayName("§6升级公告 - 技能");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the skill casted when");
-        lores.add("§7the pet evolves.");
+        lores.add("§7设置宠物升级/进化时施放的 MythicMobs 技能。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1597,13 +1563,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_EVOLUTION_PET_ID() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Evolution - Pet ID");
+        meta.setDisplayName("§6进化 - 目标宠物 ID");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the pet ID of the evolution.");
+        lores.add("§7设置宠物进化后的目标宠物 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1613,14 +1579,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_EVOLUTION_DELAY() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Evolution - Delay");
+        meta.setDisplayName("§6进化 - 延迟");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a delay before the evolution");
-        lores.add("§7is triggered (like the skill duration, in ticks).");
+        lores.add("§7设置触发进化前的延迟时间（单位：tick，可配合特效技能）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1630,14 +1595,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_LEVEL_EVOLUTION_REMOVE_ACCESS() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Evolution - Remove old access");
+        meta.setDisplayName("§6进化 - 移除旧形态权限");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Whether the previous pet permission should");
-        lores.add("§7be removed when evolving (recommended to true)");
+        lores.add("§7进化后是否移除旧形态宠物的权限（推荐开启）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1658,10 +1622,10 @@ public enum EditorItems {
 
         final ItemMeta meta = it.getItemMeta();
 
-        meta.setDisplayName("§6Skin: §e" + skin.getMythicMobId());
+        meta.setDisplayName("§6皮肤：§e" + skin.getMythicMobId());
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§eClick to edit that skin.");
+        lores.add("§e点击编辑此皮肤。");
 
         meta.setLore(lores);
 
@@ -1685,11 +1649,11 @@ public enum EditorItems {
 
         final ItemMeta meta = it.getItemMeta();
 
-        meta.setDisplayName("§6Skin: §e" + skin.getMythicMobId());
+        meta.setDisplayName("§6皮肤：§e" + skin.getMythicMobId());
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§eClick with an item to edit");
-        lores.add("§ethe icon of the skin.");
+        lores.add("§e拖拽物品点击此图标");
+        lores.add("§e即可替换皮肤图标。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1704,13 +1668,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SKIN_MYTHICMOB() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Skin - MythicMob");
+        meta.setDisplayName("§6皮肤 - MythicMob");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the mythicmob to swap to as a skin");
+        lores.add("§7设置应用此皮肤时切换的 MythicMob ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1720,14 +1684,13 @@ public enum EditorItems {
     private static ItemStack PET_EDITOR_SKIN_PERMISSION() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Skin - Permission");
+        meta.setDisplayName("§6皮肤 - 解锁权限");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the permission to");
-        lores.add("§7unlock the skin.");
+        lores.add("§7设置解锁此皮肤所需的权限节点。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1746,10 +1709,10 @@ public enum EditorItems {
 
         final ItemMeta meta = it.getItemMeta();
 
-        meta.setDisplayName("§6Category: §e" + category.getIconName());
+        meta.setDisplayName("§6分类：§e" + category.getIconName());
         final ArrayList<String> lores = new ArrayList<>();
 
-        lores.add("§eClick to edit the category.");
+        lores.add("§e点击编辑此分类。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1770,32 +1733,32 @@ public enum EditorItems {
 
         final ItemMeta meta = it.getItemMeta();
 
-        meta.setDisplayName("§6Category: §e" + category.getIconName());
+        meta.setDisplayName("§6分类：§e" + category.getIconName());
         final ArrayList<String> lores = new ArrayList<>();
 
-        lores.add("§aExcluded categories:");
+        lores.add("§a已排除分类：");
         if (category.getExcludedCategoriesId().size() == 0)
-            lores.add("§7- §6None");
+            lores.add("§7- §6无");
         for(final String excludedCategoryId : category.getExcludedCategoriesId())
             lores.add("§7- " + excludedCategoryId);
 
         lores.add(" ");
 
         if (category.isDefaultCategory()) {
-            lores.add("§aIncludes all pets §7(default category)");
+            lores.add("§a包含全部宠物 §7（默认分类）");
         }
         else {
-            lores.add("§aIncluded Pets:");
+            lores.add("§a包含宠物：");
             if (category.getPets().size() == 0)
-                lores.add("§7- §6None");
+                lores.add("§7- §6无");
             for(final Pet pet : category.getPets())
                 lores.add(" §7 - " + pet.getId());
         }
 
         lores.add(" ");
 
-        lores.add("§eClick with an item to edit");
-        lores.add("§ethe icon of the category.");
+        lores.add("§e拖拽物品点击此图标");
+        lores.add("§e即可替换分类图标。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1810,13 +1773,13 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_ID() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Category ID");
+        meta.setDisplayName("§6分类 ID");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Click to edit the category ID.");
+        lores.add("§7点击修改此分类的 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1826,14 +1789,13 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_DEFAULT_CATEGORY() {
         final ItemStack it = new ItemStack(Material.KNOWLEDGE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Default category");
+        meta.setDisplayName("§6设为默认分类");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7(Optional) Should all the pet go");
-        lores.add("§7into that category by default ?");
+        lores.add("§7（可选）是否默认收录所有宠物到此分类。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1844,14 +1806,13 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_EXCLUDED_CATEGORIES() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Excluded categories");
+        meta.setDisplayName("§6排除分类");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§a(Optional)§7 Exclude all the pets");
-        lores.add("§7from the specified categories.");
+        lores.add("§a（可选）§7排除指定分类中的全部宠物。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1861,11 +1822,11 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_PET_ADD() {
         final ItemStack it = new ItemStack(Material.GOLD_INGOT);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§aAdd§6 a pets");
+        meta.setDisplayName("§a添加§6宠物");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Add a pet to the category.");
+        lores.add("§7向此分类中添加一个宠物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1875,11 +1836,11 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_PET_REMOVE() {
         final ItemStack it = new ItemStack(Material.NETHER_BRICK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§cRemove§6 a pet");
+        meta.setDisplayName("§c移除§6宠物");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Remove a pet from the category.");
+        lores.add("§7从此分类中移除一个宠物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1889,14 +1850,13 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_TITLE_NAME() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Category Inventory title");
+        meta.setDisplayName("§6分类菜单标题");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the title of the category");
-        lores.add("§7inventory in the GUI.");
+        lores.add("§7设置打开此分类时显示的菜单标题。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1906,14 +1866,13 @@ public enum EditorItems {
     private static ItemStack CATEGORY_EDITOR_CATEGORY_EDIT_ICON_NAME() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Category icon name");
+        meta.setDisplayName("§6分类图标名称");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the name of the icon");
-        lores.add("§7for the category in the GUI.");
+        lores.add("§7设置此分类在菜单中展示的图标名称。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1934,9 +1893,9 @@ public enum EditorItems {
         final ArrayList<String> lores = new ArrayList<>();
 
         lores.add(" ");
-        lores.add("§aId: §b" + itemId);
+        lores.add("§aID：§b" + itemId);
         lores.add(" ");
-        lores.add("§eClick to edit that item.");
+        lores.add("§e点击编辑此物品。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1963,7 +1922,7 @@ public enum EditorItems {
         }
 
         lores.add(" ");
-        lores.add("§eClick with an item to change it.");
+        lores.add("§e拖拽物品点击此处即可替换。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -1978,13 +1937,13 @@ public enum EditorItems {
     private static ItemStack ITEMS_EDIT_ID() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Item ID");
+        meta.setDisplayName("§6物品 ID");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Edit the ID of the item.");
+        lores.add("§7修改此物品的配置键名 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2005,9 +1964,9 @@ public enum EditorItems {
         final ArrayList<String> lores = new ArrayList<>();
 
         lores.add(" ");
-        lores.add("§aId: §b" + petFood.getId());
+        lores.add("§aID：§b" + petFood.getId());
         lores.add(" ");
-        lores.add("§eClick to edit that petfood.");
+        lores.add("§e点击编辑此宠物食物。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2034,7 +1993,7 @@ public enum EditorItems {
         }
 
         lores.add(" ");
-        lores.add("§eClick with an item to change it.");
+        lores.add("§e拖拽物品点击此处即可替换。");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2049,13 +2008,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_ID() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Petfood ID");
+        meta.setDisplayName("§6宠物食物 ID");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Edit the ID of the petfood.");
+        lores.add("§7修改此宠物食物的 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2068,15 +2027,14 @@ public enum EditorItems {
         if (petFood.getItemStack() != null)
             it = petFood.getItemStack().clone();
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Food item");
+        meta.setDisplayName("§6食物物品");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the food item.");
-        lores.add("§7It can be either a registered §apet item§7");
-        lores.add("§7for more customization, or any §bMATERIAL§7.");
+        lores.add("§7设置食物对应的物品。");
+        lores.add("§7可填已注册的§a宠物物品 ID§7，或任意原版 §bMATERIAL§7。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2088,13 +2046,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_TYPE() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Pet food type");
+        meta.setDisplayName("§6宠物食物类型");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the pet food type (see wiki).");
+        lores.add("§7设置宠物食物的效果类型（详见 Wiki）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2104,13 +2062,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_POWER() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Power value");
+        meta.setDisplayName("§6效果数值");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the power of the pet food.");
+        lores.add("§7设置此宠物食物的强度数值。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2120,14 +2078,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_DURATION() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Duration of the buff");
+        meta.setDisplayName("§6增益持续时间");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7If the pet food is a buff,");
-        lores.add("§7sets the duration (in ticks) of the effect.");
+        lores.add("§7当食物类型为增益（Buff）时，设置持续时间（单位：tick）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2137,14 +2094,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_OPERATOR() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Operator");
+        meta.setDisplayName("§6运算方式");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the mathematical operation");
-        lores.add("§7to be perfomed on the power of the food. (wiki)");
+        lores.add("§7设置应用效果数值时的数学运算方式（详见 Wiki）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2154,14 +2110,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_SIGNAL() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Signal");
+        meta.setDisplayName("§6触发信号");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set the signal triggered when giving");
-        lores.add("§7the pet food to the pet.");
+        lores.add("§7设置向宠物喂食该食物时触发的 MythicMobs 信号。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2171,13 +2126,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_PETS_ADD() {
         final ItemStack it = new ItemStack(Material.GOLD_INGOT);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§aAdd§6 pet");
+        meta.setDisplayName("§a添加§6适用宠物");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§aAdd§7 a compatible pet. §a(Optional)");
+        lores.add("§a添加§7可食用此食物的宠物。§a（可选）");
         lores.add(" ");
-        lores.add("§7Currently restricted pets: §e%value%");
+        lores.add("§7当前限定宠物：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2187,13 +2142,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_PETS_REMOVE() {
         final ItemStack it = new ItemStack(Material.NETHER_BRICK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§cRemove§6 pet");
+        meta.setDisplayName("§c移除§6适用宠物");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§cRemove§7 a compatible pet. §a(Optional)");
+        lores.add("§c移除§7适用宠物限制。§a（可选）");
         lores.add(" ");
-        lores.add("§7Currently restricted pets: §e%value%");
+        lores.add("§7当前限定宠物：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2203,14 +2158,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_EVOLUTION() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Evolution");
+        meta.setDisplayName("§6进化目标");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§a(Optional)§7 Set the evolution triggered");
-        lores.add("§7when the pet eats the food.");
+        lores.add("§a（可选）§7设置宠物食用后触发进化的目标宠物 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2220,14 +2174,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_EXP_THRESHOLD() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Experience threshold");
+        meta.setDisplayName("§6经验门槛");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Set a value of experience after which");
-        lores.add("§7the food can be consumed by the pet.");
+        lores.add("§7设置宠物达到该经验值后才可食用此食物。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2237,14 +2190,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_DELAY() {
         final ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Delay before evolution");
+        meta.setDisplayName("§6进化延迟");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7If you're using an evolution food, how long");
-        lores.add("§7before the evolution should be triggered.");
+        lores.add("§7使用进化食物时，触发进化前的延迟时间（tick）。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2254,13 +2206,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_PERMISSION() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Permission");
+        meta.setDisplayName("§6使用权限");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7Necessary permission to use the pet food.");
+        lores.add("§7设置使用此宠物食物所需的权限节点。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);
@@ -2270,14 +2222,13 @@ public enum EditorItems {
     private static ItemStack PETFOOD_EDITOR_EDIT_UNLOCKED_PET() {
         final ItemStack it = new ItemStack(Material.WRITABLE_BOOK);
         final ItemMeta meta = it.getItemMeta();
-        meta.setDisplayName("§6Unlocked pet");
+        meta.setDisplayName("§6解锁目标宠物");
 
         final ArrayList<String> lores = new ArrayList<>();
         lores.add(" ");
-        lores.add("§7If the food type is §aUNLOCK§7,");
-        lores.add("§7which pet should be unlocked.");
+        lores.add("§7当食物类型为 §aUNLOCK§7 时，指定要解锁的宠物 ID。");
         lores.add(" ");
-        lores.add("§7Current value: §e%value%");
+        lores.add("§7当前值：§e%value%");
 
         meta.setLore(lores);
         it.setItemMeta(meta);

@@ -72,7 +72,7 @@ public class MCPetsCommand implements CCommand {
             for(AArgument argument : outcomes) {
                 if(argument.nameMatchesButIncomplete()) {
                     if (argument.getUsage() != null) {
-                        sender.sendMessage("§cMissing arguments. Usage: §e" + argument.getUsage());
+                        sender.sendMessage("§c参数不足，用法：§e" + argument.getUsage());
                     } else {
                         Language.USAGE.sendMessage(sender);
                     }

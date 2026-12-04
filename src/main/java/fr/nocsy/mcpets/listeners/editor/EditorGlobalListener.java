@@ -70,7 +70,7 @@ public class EditorGlobalListener implements Listener {
                 return;
 
             if (editorItem.name().contains("_DELETE") && e.getClick() != ClickType.SHIFT_LEFT) {
-                p.sendMessage("§c§lWARNING:§7 Are you sure you want to delete it ? Click §cSHIFT + CLICK§7 if so.");
+                p.sendMessage("§c§l警告：§7确定要删除吗？确认请按 §cShift + 左键§7 点击。");
                 return;
             }
 
@@ -123,7 +123,7 @@ public class EditorGlobalListener implements Listener {
 
                 if (changesMade) {
                     EditorItems.getCachedDeleted().add(pet.getId());
-                    p.sendMessage("§cThe pet §e" + pet.getId() + "§c was deleted successfully.");
+                    p.sendMessage("§c宠物 §e" + pet.getId() + "§c 已成功删除。");
                 }
 
                 editor.setState(EditorState.PET_EDITOR);
@@ -367,7 +367,7 @@ public class EditorGlobalListener implements Listener {
             }
 
             if (changesMade)
-                p.sendMessage("§aChanges saved! Make sure you §nreload MCPets§a to apply the changes.");
+                p.sendMessage("§a更改已保存！请记得执行 §n/mcpets reload§a 使更改生效。");
 
         }
 
@@ -379,7 +379,7 @@ public class EditorGlobalListener implements Listener {
             editorItem.setValue(EditorItems.RESET_VALUE_TAG);
             if (editorItem.save(p)) {
                 editor.openEditor();
-                p.sendMessage("§aThe feature was reseted successfully! Please §nreload§a MCPets so the changes take effect!");
+                p.sendMessage("§a该配置项已成功重置！请执行 §n/mcpets reload§a 使更改生效。");
                 return true;
             }
         }

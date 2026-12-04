@@ -6,6 +6,7 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener;
+import fr.nocsy.mcpets.utils.FoliaScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -38,12 +39,14 @@ public class ArgumentRevoke extends AArgument {
                 return;
             }
 
-            Pet pet = Pet.fromOwner(p.getUniqueId());
-            if (pet == null) {
-                return;
-            }
-
-            PetInteractionMenuListener.revoke(p, pet);
+            FoliaScheduler.runEntity(p, () -> {
+                if (!p.isOnline()) return;
+                Pet pet = Pet.fromOwner(p.getUniqueId());
+                if (pet == null) {
+                    return;
+                }
+                PetInteractionMenuListener.revoke(p, pet);
+            });
         }
     }
 

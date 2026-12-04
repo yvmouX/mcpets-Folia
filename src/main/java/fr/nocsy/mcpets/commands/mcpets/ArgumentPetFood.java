@@ -14,7 +14,7 @@ import fr.nocsy.mcpets.utils.FoliaScheduler;
 public class ArgumentPetFood extends AArgument {
 
     public ArgumentPetFood(CommandSender sender, String[] args) {
-        super("petFood", new int[]{2, 3, 4}, sender, args, "/mcpets petFood <id> [player] [amount]");
+        super("petFood", new int[]{2, 3, 4}, sender, args, "/mcpets petFood <食物ID> [玩家] [数量]");
     }
 
     @Override
@@ -69,7 +69,7 @@ public class ArgumentPetFood extends AArgument {
                 try {
                     amount = Integer.parseInt(args[3]);
                 } catch (NumberFormatException ex) {
-                    sender.sendMessage("§cInvalid amount.");
+                    sender.sendMessage("§c数量无效。");
                     return;
                 }
             }
@@ -80,7 +80,7 @@ public class ArgumentPetFood extends AArgument {
         }
 
         if (amount < 1) {
-            sender.sendMessage("§cAmount must be greater than 0.");
+            sender.sendMessage("§c数量必须大于 0。");
             return;
         }
 

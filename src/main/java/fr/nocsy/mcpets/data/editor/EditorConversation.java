@@ -28,12 +28,12 @@ public class EditorConversation {
 
     public void start() {
         conversations.put(player.getUniqueId(), this);
-        player.sendMessage("§aPlease type in the chat the value you want to set for the \"§e" + editorItem.getId().replace("_", " ").toLowerCase() + "§a\".");
+        player.sendMessage("§a请在聊天框中输入要为「§e" + editorItem.getDisplayLabel() + "§a」设置的值。");
 
         if (editorItem.getType().equals(EditorExpectationType.STRING_LIST)) {
-            player.sendMessage("§eSeperate the different elements with a comma §c, §e like this example: §6SPELL,SHIELD");
+            player.sendMessage("§e多个元素请用英文逗号 §c, §e分隔，例如：§6SPELL,SHIELD");
         }
-        player.sendMessage("§aType §cQuit§a if you don't want to change the value anymore.");
+        player.sendMessage("§a输入 §c退出§a（或 §cQuit§a）可取消本次修改。");
     }
 
     public boolean entryMatch(String entry) {
@@ -46,13 +46,13 @@ public class EditorConversation {
 
     public void quit() {
         conversations.remove(player.getUniqueId());
-        player.sendMessage("§cThe value was left unchanged.");
+        player.sendMessage("§c已取消修改，当前值保持不变。");
     }
 
     public void end() {
         conversations.remove(player.getUniqueId());
-        player.sendMessage("§aThe value for \"§e" + editorItem.getId().replace("_", " ").toLowerCase() + "§a\" was changed successfully!");
-        player.sendMessage("§aDon't forget to §nreload§a MCPets for the changes to take effect.");
+        player.sendMessage("§a已成功修改「§e" + editorItem.getDisplayLabel() + "§a」的值！");
+        player.sendMessage("§a请记得执行 §n/mcpets reload§a 重载插件使更改生效。");
     }
 
     /**
@@ -63,7 +63,7 @@ public class EditorConversation {
     public static void clearAll() {
         for (EditorConversation conversation : conversations.values()) {
             if (conversation.getPlayer() != null && conversation.getPlayer().isOnline()) {
-                conversation.getPlayer().sendMessage("§cThe editor conversation was interrupted because the plugin was reloaded.");
+                conversation.getPlayer().sendMessage("§c插件已重载，当前编辑器会话已中断。");
             }
         }
         conversations.clear();

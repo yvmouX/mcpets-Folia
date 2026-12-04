@@ -108,7 +108,13 @@ public class PetListener implements Listener {
     public void interact(EntityDamageByEntityEvent e) {
         if (!GlobalConfig.getInstance().isLeftClickToOpen()) return;
 
+        // Only real direct melee left-clicks should open the pet menu; ignore MythicMobs/weapon skill damage,
+        // sweep attacks, thorns, magic, and projectiles.
+        if (e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+
         if (!(e.getDamager() instanceof Player p)) return;
+
+        if (p.hasMetadata("doing-skill-damage")) return;
 
         if (GlobalConfig.getInstance().isSneakMode() && !p.isSneaking()) return;
 
@@ -344,7 +350,7 @@ public class PetListener implements Listener {
 
     @EventHandler
     public void damaged(EntityDamageEvent e) {
-        if (!(e.getEntity() instanceof Player)) return;
+        if (e.getEntity() instanceof Player) return;
 
         Pet pet = Pet.getFromEntity(e.getEntity());
         // Cosmetic pets shouldn't be damageable

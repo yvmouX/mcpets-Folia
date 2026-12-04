@@ -45,7 +45,7 @@ public class EditorConversationListener implements Listener {
         String entry = e.getMessage();
 
         // If they wanna abandon the process
-        if (entry.equalsIgnoreCase("quit")) {
+        if (entry.equalsIgnoreCase("quit") || entry.equals("退出")) {
             conversation.quit();
             syncOpenEditor(p, null);
             return;
@@ -54,19 +54,19 @@ public class EditorConversationListener implements Listener {
         // If the output type isn't respected, ask for another one.
         if (!conversation.entryMatch(entry)) {
             if (conversation.getEditorItem().getType().equals(EditorExpectationType.MYTHICMOB)) {
-                p.sendMessage("§cThe mythicmob §e" + entry + "§c does not exist. Check your MythicMob mob file to obtain the right ID.");
+                p.sendMessage("§cMythicMob §e" + entry + "§c 不存在，请检查 MythicMobs 怪物配置中的 ID。");
             }
             else if (conversation.getEditorItem().getType().equals(EditorExpectationType.SKILL)) {
-                p.sendMessage("§cThe skill §e" + entry + "§c does not exist. Check your MythicMob skills to obtain the right ID.");
+                p.sendMessage("§c技能 §e" + entry + "§c 不存在，请检查 MythicMobs 技能配置中的 ID。");
             }
             else if (conversation.getEditorItem().getType().equals(EditorExpectationType.PET_CREATE)) {
-                p.sendMessage("§cThe pet §e" + entry + "§c already exists. Please use another ID.");
+                p.sendMessage("§c宠物 §e" + entry + "§c 已存在，请更换其他 ID。");
             }
             else {
-                p.sendMessage("§cThe expected type for this parameter is §6" + conversation.getEditorItem().getType().getName().replace("_", " "));
-                p.sendMessage("§cPlease try again with the right type.");
+                p.sendMessage("§c该参数要求的类型为：§6" + conversation.getEditorItem().getType().getName());
+                p.sendMessage("§c请按正确格式重新输入。");
                 if (conversation.getEditorItem().getType().equals(EditorExpectationType.ITEM_ID_OR_MATERIAL)) {
-                    p.sendMessage("§bPossible items id are:");
+                    p.sendMessage("§b可用的物品 ID 列表：");
                     p.sendMessage("§7" + ItemsListConfig.getInstance().getItems().keySet());
                 }
                 else if (conversation.getEditorItem().getType().equals(EditorExpectationType.PET_ID) ||
@@ -74,23 +74,23 @@ public class EditorConversationListener implements Listener {
                         conversation.getEditorItem().getType().equals(EditorExpectationType.PETFOOD_PET_LIST_REMOVE) ||
                         conversation.getEditorItem().getType().equals(EditorExpectationType.CATEGORY_PET_LIST_ADD) ||
                         conversation.getEditorItem().getType().equals(EditorExpectationType.CATEGORY_PET_LIST_REMOVE)) {
-                    p.sendMessage("§bPossible pet ids are:");
+                    p.sendMessage("§b可用的宠物 ID 列表：");
                     p.sendMessage("§7" + Pet.getObjectPets().stream().map(Pet::getId).toList());
                 }
                 else if (conversation.getEditorItem().getType().equals(EditorExpectationType.OPERATOR_TYPE) ) {
-                    p.sendMessage("§bPossible operators are:");
+                    p.sendMessage("§b可用的运算符类型：");
                     p.sendMessage("§7" + Arrays.toString(PetMath.values()));
                 }
                 else if (conversation.getEditorItem().getType().equals(EditorExpectationType.MOUNT_TYPE) ) {
-                    p.sendMessage("§bPossible mount types are:");
+                    p.sendMessage("§b可用的骑乘类型：");
                     p.sendMessage("§7[walking, flying]");
                 }
                 else if (conversation.getEditorItem().getType().equals(EditorExpectationType.ANNOUNCEMENT_TYPE)) {
-                    p.sendMessage("§bPossible announcement types are:");
+                    p.sendMessage("§b可用的公告类型：");
                     p.sendMessage("§7" + Arrays.toString(PetAnnouncement.values()));
                 }
                 else if (conversation.getEditorItem().getType().equals(EditorExpectationType.PETFOOD_TYPE)) {
-                    p.sendMessage("§bPossible pet food types are:");
+                    p.sendMessage("§b可用的宠物食物类型：");
                     p.sendMessage("§7" + Arrays.toString(PetFoodType.values()));
                 }
             }

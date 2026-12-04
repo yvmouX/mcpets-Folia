@@ -38,6 +38,7 @@ public class MCPetsCommandTabCompleter implements TabCompleter {
                 // User-facing commands available to all players
                 if (args.length == 1) {
                     completed.add("menu");
+                    completed.add("mounts");
                     completed.add("name");
                 }
                 else if (args.length == 2 && args[0].equalsIgnoreCase("menu")) {
@@ -74,7 +75,7 @@ public class MCPetsCommandTabCompleter implements TabCompleter {
                         case "spawn", "signalstick":
                             completed.addAll(Pet.getObjectPets().stream().map(Pet::getId).toList());
                             break;
-                        case "open": case "inventory", "revoke":
+                        case "open", "mounts", "inventory", "revoke":
                             completed.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
                             break;
                         case "item":
@@ -100,7 +101,7 @@ public class MCPetsCommandTabCompleter implements TabCompleter {
 
                 else if (args.length == 3) {
                     switch (args[0].toLowerCase()) {
-                        case "spawn", "category":
+                        case "spawn", "category", "open":
                             completed.addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
                             break;
                         case "signalstick", "clearstats":

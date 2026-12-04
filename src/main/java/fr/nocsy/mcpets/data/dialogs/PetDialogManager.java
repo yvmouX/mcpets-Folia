@@ -855,7 +855,7 @@ public final class PetDialogManager {
             if (nextLevel != null && !nextLevel.equals(level)) {
                 statsLine = statsLine
                         .append(Component.text("  ·  ", COLOR_DIM))
-                        .append(Component.text((int) stats.getExperience() + "/" + (int) nextLevel.getExpThreshold() + " XP", COLOR_GREEN));
+                        .append(Component.text((int) stats.getExperience() + "/" + (int) nextLevel.getExpThreshold() + " 经验", COLOR_GREEN));
             }
             lines.add(statsLine);
         }

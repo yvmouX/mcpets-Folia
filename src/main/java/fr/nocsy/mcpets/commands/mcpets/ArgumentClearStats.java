@@ -14,7 +14,7 @@ import org.bukkit.command.CommandSender;
 public class ArgumentClearStats extends AArgument {
 
     public ArgumentClearStats(CommandSender sender, String[] args) {
-        super("clearStats", new int[]{3, 2}, sender, args, "/mcpets clearStats <player|petId> [petId]");
+        super("clearStats", new int[]{3, 2}, sender, args, "/mcpets clearStats <玩家|宠物ID> [宠物ID]");
     }
 
     @Override

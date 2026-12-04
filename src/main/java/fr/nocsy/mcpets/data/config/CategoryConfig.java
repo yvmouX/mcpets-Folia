@@ -53,9 +53,9 @@ public class CategoryConfig extends AbstractConfig {
         if (getConfig().get("Type") == null)
             getConfig().set("Type", "PET");
         if (getConfig().get("DisplayName") == null)
-            getConfig().set("DisplayName", "Category title");
+            getConfig().set("DisplayName", "分类标题");
         if (getConfig().get("IconName") == null)
-            getConfig().set("IconName", "Category name");
+            getConfig().set("IconName", "分类名称");
         if (getConfig().get("Icon") == null)
             getConfig().set("Icon", setupUnkownIcon());
         if (getConfig().get("Pets") == null)
