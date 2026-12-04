@@ -39,7 +39,7 @@ public class MountMenuListener implements Listener {
 
         if (MenuPaginationHelper.handlePagination(it, p,
                 "AlmPetPreviousPage;", "AlmPetNextPage;",
-            (player, page) -> new MountMenu(player, page).open(player))) {
+            (player, page) -> new MountMenu(player, page).openChestInventory(player))) {
             return;
         }
 

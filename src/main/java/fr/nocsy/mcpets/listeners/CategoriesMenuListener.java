@@ -41,7 +41,7 @@ public class CategoriesMenuListener implements Listener {
                 String[] parts = tag.split(";");
                 int page = Integer.parseInt(parts[1]);
                 CategoryType filterType = parts.length > 2 ? CategoryType.valueOf(parts[2]) : CategoryType.PET;
-                CategoriesMenu.openFiltered(p, filterType, Math.max(page - 1, 0));
+                CategoriesMenu.openFilteredInventory(p, filterType, Math.max(page - 1, 0));
                 return;
             }
 
@@ -49,7 +49,7 @@ public class CategoriesMenuListener implements Listener {
                 String[] parts = tag.split(";");
                 int page = Integer.parseInt(parts[1]);
                 CategoryType filterType = parts.length > 2 ? CategoryType.valueOf(parts[2]) : CategoryType.PET;
-                CategoriesMenu.openFiltered(p, filterType, page + 1);
+                CategoriesMenu.openFilteredInventory(p, filterType, page + 1);
                 return;
             }
         }

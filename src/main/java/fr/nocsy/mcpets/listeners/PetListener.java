@@ -90,8 +90,7 @@ public class PetListener implements Listener {
                 pet.setLastInteractedWith(p);
                 menu.open(p);
             }
-        }
-        if (pet != null && p.isOp()) {
+        } else if (pet != null && p.isOp()) {
             // Check if this is a mount and open the appropriate menu
             if (pet.isMount()) {
                 MountInteractionMenu menu = new MountInteractionMenu(pet, pet.getOwner());
@@ -129,8 +128,7 @@ public class PetListener implements Listener {
             }
             e.setCancelled(true);
             e.setDamage(0);
-        }
-        if (pet != null && p.isOp()) {
+        } else if (pet != null && p.isOp()) {
             // Check if this is a mount and open the appropriate menu
             if (pet.isMount()) {
                 MountInteractionMenu menu = new MountInteractionMenu(pet, pet.getOwner());

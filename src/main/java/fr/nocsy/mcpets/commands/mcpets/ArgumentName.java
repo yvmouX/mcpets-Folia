@@ -10,6 +10,7 @@ import fr.nocsy.mcpets.commands.AArgument;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.listeners.PetInteractionMenuListener;
 
 public class ArgumentName extends AArgument {
@@ -34,8 +35,12 @@ public class ArgumentName extends AArgument {
             return;
         }
 
-        // No name provided: prompt in chat (original behavior)
+        // No name provided: open inline Dialog rename input if enabled, otherwise prompt in chat
         if (args.length == 1) {
+            if (PetDialogManager.shouldUseDialog(p)) {
+                PetDialogManager.openRenameDialog(p, pet, null, null, null);
+                return;
+            }
             pet.setLastInteractedWith(p);
             PetInteractionMenuListener.changeName(p);
             return;

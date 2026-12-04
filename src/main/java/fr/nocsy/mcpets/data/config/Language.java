@@ -147,7 +147,31 @@ public enum Language {
     MAX_ACTIVE_PETS_REACHED("§cYou have reached the maximum number of active pets!"),
     PET_REPLACED_BY_NEW("§e%oldpet% has been replaced by %newpet%!"),
     DEBUGGER_JOINING("§aDebugger is enabled. You are now listening to it."),
-    DEBUGGER_LEAVE("§aDebugger is §7disabled§a. You will not be listening to it anymore.");
+    DEBUGGER_LEAVE("§aDebugger is §7disabled§a. You will not be listening to it anymore."),
+
+    DIALOG_PETS_TITLE("§6§lPets"),
+    DIALOG_MOUNTS_TITLE("§6§lMounts"),
+    DIALOG_CATEGORIES_TITLE("§6§lPet Categories"),
+    DIALOG_MOUNT_CATEGORIES_TITLE("§6§lMount Categories"),
+    DIALOG_PET_INTERACTION_TITLE("§6§l%pet%"),
+    DIALOG_SKINS_TITLE("§6§l%pet% §8- §eSkins"),
+    DIALOG_RENAME_TITLE("§6§lRename Pet"),
+    DIALOG_RENAME_INPUT("§fNew Nickname"),
+    DIALOG_RENAME_CONFIRM("§a✔ Save"),
+    DIALOG_RENAME_CLEAR("§cClear Name"),
+    DIALOG_DISMOUNT_BUTTON("§eDismount"),
+    DIALOG_REVOKE_BUTTON("§c✕ Revoke"),
+    DIALOG_SIGNAL_STICK_BUTTON("§b✦ Signal Stick"),
+    DIALOG_ACTIVE_PET_BUTTON("§a★ %pet%"),
+    DIALOG_CLOSE_BUTTON("§7Close"),
+    DIALOG_BACK_BUTTON("§7← Back"),
+    DIALOG_CANCEL_BUTTON("§7Cancel"),
+    DIALOG_PREV_PAGE("§f◀ Prev"),
+    DIALOG_NEXT_PAGE("§fNext ▶"),
+    DIALOG_EMPTY_PETS("§7No pets available."),
+    DIALOG_EMPTY_MOUNTS("§7No mounts available."),
+    DIALOG_EMPTY_CATEGORIES("§7No categories available."),
+    DIALOG_EMPTY_SKINS("§7No skins available.");
 
     private String message;
 

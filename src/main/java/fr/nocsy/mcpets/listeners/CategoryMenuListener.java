@@ -45,9 +45,9 @@ public class CategoryMenuListener implements Listener {
 
         if (e.getClickedInventory() == null && GlobalConfig.getInstance().isEnableClickBackToMenu()) {
             if (category.getCategoryType() == CategoryType.MOUNT) {
-                    CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+                    CategoriesMenu.openFilteredInventory(p, CategoryType.MOUNT, 0);
                 } else {
-                    CategoriesMenu.open(p);
+                    CategoriesMenu.openFilteredInventory(p, CategoryType.PET, 0);
                 }
             return;
         }
@@ -61,7 +61,7 @@ public class CategoryMenuListener implements Listener {
         if (tag != null) {
             if (MenuPaginationHelper.handlePagination(it, p,
                     "MCPetsPreviousPage;", "MCPetsNextPage;",
-                    category::openInventory)) {
+                    category::openChestInventory)) {
                 return;
             }
         }

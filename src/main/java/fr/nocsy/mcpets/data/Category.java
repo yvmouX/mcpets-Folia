@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import fr.nocsy.mcpets.utils.Utils;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper.PaginationConfig;
 
@@ -66,6 +67,13 @@ public class Category {
     }
 
     public boolean openInventory(final Player p, final int page) {
+        if (PetDialogManager.shouldUseDialog(p)) {
+            return PetDialogManager.openCategory(p, this, page);
+        }
+        return openChestInventory(p, page);
+    }
+
+    public boolean openChestInventory(final Player p, final int page) {
         if (page >= maxPages || page < 0) return false;
 
         p.closeInventory();

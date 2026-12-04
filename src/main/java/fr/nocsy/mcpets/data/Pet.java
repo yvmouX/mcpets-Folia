@@ -566,7 +566,7 @@ public class Pet {
     /**
      * Set up the pet stats if possible
      */
-    private void setPetStats() {
+    public void setPetStats() {
         // We do not set up pet stats if :
         // - The pet already has stats
         // - The pet has no registered levels (it's not a living pet then)

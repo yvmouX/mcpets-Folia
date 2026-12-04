@@ -4,6 +4,7 @@ import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -23,12 +24,16 @@ public class MountInteractionMenu {
     @Getter
     private final Inventory inventory;
 
+    private final Pet pet;
+
     public MountInteractionMenu(final Pet pet, final UUID owner) {
         // If the taming is incomplete then there is no mount menu available
         if (pet.getTamingProgress() < 1) {
+            this.pet = null;
             inventory = null;
             return;
         }
+        this.pet = pet;
         pet.setOwner(owner);
         inventory = new PetInventoryHolder(9, title, petInvType).getInventory();
 
@@ -48,6 +53,14 @@ public class MountInteractionMenu {
     }
 
     public void open(final Player p) {
+        if (pet != null && PetDialogManager.shouldUseDialog(p)) {
+            PetDialogManager.openInteractionMenu(p, pet, true, false);
+            return;
+        }
+        openChestInventory(p);
+    }
+
+    public void openChestInventory(final Player p) {
         if (inventory != null)
             p.openInventory(inventory);
     }

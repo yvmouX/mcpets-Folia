@@ -5,6 +5,7 @@ import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -95,6 +96,15 @@ public class PetSkin {
      * Open the pet skins to the player
      */
     public static boolean openInventory(Player p, Pet pet) {
+        if (pet == null)
+            return false;
+        if (PetDialogManager.shouldUseDialog(p)) {
+            return PetDialogManager.openSkinsDialog(p, pet, 0, null);
+        }
+        return openChestInventory(p, pet);
+    }
+
+    public static boolean openChestInventory(Player p, Pet pet) {
         if (pet == null)
             return false;
 

@@ -36,7 +36,7 @@ public class PetMenuListener implements Listener {
 
         if (MenuPaginationHelper.handlePagination(it, p,
                 "AlmPetPreviousPage;", "AlmPetNextPage;",
-            (player, page) -> new PetMenu(player, page).open(player))) {
+            (player, page) -> new PetMenu(player, page).openChestInventory(player))) {
             return;
         }
 

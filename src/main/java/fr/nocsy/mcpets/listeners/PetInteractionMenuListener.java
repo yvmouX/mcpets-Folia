@@ -58,7 +58,7 @@ public class PetInteractionMenuListener implements Listener {
     }
 
     public static void skins(final Player p, final Pet pet) {
-        FoliaScheduler.runEntityLater(p, () -> PetSkin.openInventory(p, pet), 2L);
+        FoliaScheduler.runEntityLater(p, () -> PetSkin.openChestInventory(p, pet), 2L);
     }
 
     public static void revoke(final Player p, @NotNull final Pet pet) {
@@ -171,11 +171,11 @@ public class PetInteractionMenuListener implements Listener {
 
     private void openBackPetMenu(final Player p) {
         final PetMenu menu = new PetMenu(p, 0);
-        menu.open(p);
+        menu.openChestInventory(p);
     }
 
     private void openBackMountMenu(final Player p) {
         final fr.nocsy.mcpets.data.inventories.MountMenu menu = new fr.nocsy.mcpets.data.inventories.MountMenu(p, 0);
-        menu.open(p);
+        menu.openChestInventory(p);
     }
 }

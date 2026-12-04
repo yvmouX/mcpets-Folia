@@ -125,6 +125,13 @@ public class GlobalConfig extends AbstractConfig {
     @Getter
     private int velocitySwitchWindow;
 
+    @Getter
+    private boolean dialogMenuEnabled;
+    @Getter
+    private int dialogMenuColumns;
+    @Getter
+    private int dialogMenuPageSize;
+
     public static GlobalConfig getInstance() {
         if (instance == null)
             instance = new GlobalConfig();
@@ -234,6 +241,13 @@ public class GlobalConfig extends AbstractConfig {
         if (getConfig().get("Velocity.SwitchWindow") == null)
             getConfig().set("Velocity.SwitchWindow", 60);
 
+        if (getConfig().get("DialogMenu.Enabled") == null)
+            getConfig().set("DialogMenu.Enabled", true);
+        if (getConfig().get("DialogMenu.Columns") == null)
+            getConfig().set("DialogMenu.Columns", 2);
+        if (getConfig().get("DialogMenu.PageSize") == null)
+            getConfig().set("DialogMenu.PageSize", 12);
+
         save();
         reload();
     }
@@ -312,6 +326,10 @@ public class GlobalConfig extends AbstractConfig {
         spawnPetAfterServerRestart = getConfig().getBoolean("SpawnPetAfterServerRestart");
         maxActivePets = getConfig().getInt("MaxActivePets");
         maxActiveMounts = getConfig().getInt("MaxActiveMounts");
+
+        dialogMenuEnabled = getConfig().getBoolean("DialogMenu.Enabled", true);
+        dialogMenuColumns = Math.clamp(getConfig().getInt("DialogMenu.Columns", 2), 1, 4);
+        dialogMenuPageSize = Math.clamp(getConfig().getInt("DialogMenu.PageSize", 12), 4, 36);
     }
 
     public boolean hasBlackListedWorld(String worldName) {

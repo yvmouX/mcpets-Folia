@@ -12,10 +12,12 @@ import org.bukkit.inventory.Inventory;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Category;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.sql.PlayerData;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper.PaginationConfig;
+import org.bukkit.Bukkit;
 
 public class PetMenu {
 
@@ -28,7 +30,11 @@ public class PetMenu {
     @Getter
     private final UUID owner;
 
+    @Getter
+    private final int page;
+
     public PetMenu(final Player p, final int page) {
+        this.page = page;
         // Load the data from the player
         // Mainly for the pet stats
         PlayerData.get(p.getUniqueId());
@@ -61,8 +67,17 @@ public class PetMenu {
     }
 
     public void open(final Player p) {
-        if (p.getUniqueId().equals(owner) && !Category.getCategories().isEmpty()) {
-            CategoriesMenu.open(p);
+        if (PetDialogManager.shouldUseDialog(p)) {
+            final Player target = Bukkit.getPlayer(owner);
+            PetDialogManager.openPetMenu(p, target != null ? target : p, page);
+            return;
+        }
+        openChestInventory(p);
+    }
+
+    public void openChestInventory(final Player p) {
+        if (p.getUniqueId().equals(owner) && !Category.getCategories(fr.nocsy.mcpets.data.CategoryType.PET).isEmpty()) {
+            CategoriesMenu.openFilteredInventory(p, fr.nocsy.mcpets.data.CategoryType.PET, 0);
             return;
         }
         p.openInventory(inventory);

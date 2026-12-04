@@ -46,7 +46,7 @@ public class Utils {
     private static final Pattern HEX_PATTERN =
             Pattern.compile("(?i)§x§([A-F0-9])§([A-F0-9])§([A-F0-9])§([A-F0-9])§([A-F0-9])§([A-F0-9])");
 
-    private static final Pattern RAW_HEX_PATTERN = Pattern.compile("(?i)(?<![<:#])#([A-F0-9]{6})");
+    private static final Pattern RAW_HEX_PATTERN = Pattern.compile("(?i)(?<![<:/#])#([A-F0-9]{6})");
 
     public static ItemStack createHead(final String name, final List<Component> lore, final String base64) {
         final ItemStack item = new ItemStack(Material.PLAYER_HEAD);

@@ -13,10 +13,12 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.CategoryType;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.sql.PlayerData;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper;
 import fr.nocsy.mcpets.utils.MenuPaginationHelper.PaginationConfig;
+import org.bukkit.Bukkit;
 
 /**
  * Menu to display the list of available mounts for a player
@@ -77,8 +79,17 @@ public class MountMenu {
     }
 
     public void open(final Player p) {
+        if (PetDialogManager.shouldUseDialog(p)) {
+            final Player target = Bukkit.getPlayer(owner);
+            PetDialogManager.openMountMenu(p, target != null ? target : p, page);
+            return;
+        }
+        openChestInventory(p);
+    }
+
+    public void openChestInventory(final Player p) {
         if (page == 0 && p.getUniqueId().equals(owner) && !Category.getCategories(CategoryType.MOUNT).isEmpty()) {
-            CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+            CategoriesMenu.openFilteredInventory(p, CategoryType.MOUNT, 0);
             return;
         }
         p.openInventory(inventory);

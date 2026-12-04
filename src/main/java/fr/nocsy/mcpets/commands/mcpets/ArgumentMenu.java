@@ -6,6 +6,7 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -66,6 +67,18 @@ public class ArgumentMenu extends AArgument {
      * Open a simplified interaction menu from command (back, skins, rename, revoke only)
      */
     public static void openCommandMenu(final Player p, final Pet pet, final boolean isMount) {
+        if (pet.getTamingProgress() < 1)
+            return;
+
+        pet.setOwner(p.getUniqueId());
+        if (PetDialogManager.shouldUseDialog(p)) {
+            PetDialogManager.openInteractionMenu(p, pet, isMount, true);
+            return;
+        }
+        openChestCommandMenu(p, pet, isMount);
+    }
+
+    public static void openChestCommandMenu(final Player p, final Pet pet, final boolean isMount) {
         if (pet.getTamingProgress() < 1)
             return;
 
