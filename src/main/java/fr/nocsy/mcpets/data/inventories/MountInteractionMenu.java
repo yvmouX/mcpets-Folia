@@ -4,6 +4,7 @@ import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -53,7 +54,7 @@ public class MountInteractionMenu {
     }
 
     public void open(final Player p) {
-        if (pet != null && PetDialogManager.shouldUseDialog(p)) {
+        if (pet != null && DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openInteractionMenu(p, pet, true, false);
             return;
         }

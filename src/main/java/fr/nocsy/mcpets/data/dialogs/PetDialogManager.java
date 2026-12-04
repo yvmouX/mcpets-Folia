@@ -69,13 +69,11 @@ public final class PetDialogManager {
     }
 
     public static boolean shouldUseDialog(@Nullable final Player player) {
-        if (player == null || !player.isOnline()) return false;
-        if (!GlobalConfig.getInstance().isDialogMenuEnabled()) return false;
-        return !isBedrockPlayer(player);
+        return DialogSupport.shouldUseDialog(player);
     }
 
     public static boolean isBedrockPlayer(@NotNull final Player player) {
-        return player.getUniqueId().getMostSignificantBits() == 0L;
+        return DialogSupport.isBedrockPlayer(player);
     }
 
     // ==================== 1. Categories Dialog ====================
@@ -848,14 +846,15 @@ public final class PetDialogManager {
             final int hp = (int) Math.round(stats.getCurrentHealth());
             final int maxHp = (int) Math.round(level.getMaxHealth());
 
-            Component statsLine = Component.text(level.getLevelName(), COLOR_GOLD)
-                    .append(Component.text("  ·  ", COLOR_DIM))
-                    .append(Component.text(hp + "/" + maxHp + " ❤", COLOR_RED));
+            Component statsLine = Language.DIALOG_STATS_FORMAT.getComponentFormatted(
+                    new FormatArg("%levelname%", level.getLevelName()),
+                    new FormatArg("%health%", Integer.toString(hp)),
+                    new FormatArg("%maxhealth%", Integer.toString(maxHp)));
 
             if (nextLevel != null && !nextLevel.equals(level)) {
-                statsLine = statsLine
-                        .append(Component.text("  ·  ", COLOR_DIM))
-                        .append(Component.text((int) stats.getExperience() + "/" + (int) nextLevel.getExpThreshold() + " 经验", COLOR_GREEN));
+                statsLine = statsLine.append(Language.DIALOG_STATS_XP_SUFFIX.getComponentFormatted(
+                        new FormatArg("%experience%", Integer.toString((int) stats.getExperience())),
+                        new FormatArg("%threshold%", Integer.toString((int) nextLevel.getExpThreshold()))));
             }
             lines.add(statsLine);
         }

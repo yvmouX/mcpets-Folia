@@ -171,7 +171,9 @@ public enum Language {
     DIALOG_EMPTY_PETS("§7暂无可用宠物。"),
     DIALOG_EMPTY_MOUNTS("§7暂无可用坐骑。"),
     DIALOG_EMPTY_CATEGORIES("§7暂无可用分类。"),
-    DIALOG_EMPTY_SKINS("§7暂无可用皮肤。");
+    DIALOG_EMPTY_SKINS("§7暂无可用皮肤。"),
+    DIALOG_STATS_FORMAT("§6%levelname% §8· §c%health%/%maxhealth% ❤"),
+    DIALOG_STATS_XP_SUFFIX(" §8· §a%experience%/%threshold% 经验");
 
     private String message;
 

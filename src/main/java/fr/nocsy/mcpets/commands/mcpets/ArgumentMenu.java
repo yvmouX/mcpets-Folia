@@ -6,6 +6,7 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
 import org.bukkit.command.CommandSender;
@@ -71,7 +72,7 @@ public class ArgumentMenu extends AArgument {
             return;
 
         pet.setOwner(p.getUniqueId());
-        if (PetDialogManager.shouldUseDialog(p)) {
+        if (DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openInteractionMenu(p, pet, isMount, true);
             return;
         }
