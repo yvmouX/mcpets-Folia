@@ -170,17 +170,19 @@ public class MCPets extends JavaPlugin {
         EventListener.init(this);
         modeler.registerListeners(this);
 
+        // Register custom MythicMobs components synchronously during onEnable() so the
+        // MythicMechanicLoadEvent listener is active before MythicMobs resolves custom
+        // mechanics (e.g. petfollow) on the first Folia global tick.
+        componentRegistry = new CustomComponentRegistry(instance, Lists.newArrayList());
+        componentRegistry.registerCustomComponent(CustomComponentRegistry.MythicComponentType.PLACEHOLDER, PLACEHOLDER_PACKAGE)
+                .registerCustomComponent(CustomComponentRegistry.MythicComponentType.CONDITION, CONDITION_PACKAGE)
+                .registerCustomComponent(CustomComponentRegistry.MythicComponentType.TARGETER, TARGETER_PACKAGE)
+                .registerCustomComponent(CustomComponentRegistry.MythicComponentType.MECHANIC, MECHANIC_PACKAGE);
+
         FoliaScheduler.runGlobal(() -> {
             loadConfigs();
             // PetStats.saveStats() and VelocitySyncManager.init() are scheduled inside
             // loadConfigs() once async DB init completes — see scheduleDbDependentTasks()
-
-            // Register the placeholders
-            componentRegistry = new CustomComponentRegistry(instance, Lists.newArrayList());
-            componentRegistry.registerCustomComponent(CustomComponentRegistry.MythicComponentType.PLACEHOLDER, PLACEHOLDER_PACKAGE)
-                    .registerCustomComponent(CustomComponentRegistry.MythicComponentType.CONDITION, CONDITION_PACKAGE)
-                    .registerCustomComponent(CustomComponentRegistry.MythicComponentType.TARGETER, TARGETER_PACKAGE)
-                    .registerCustomComponent(CustomComponentRegistry.MythicComponentType.MECHANIC, MECHANIC_PACKAGE);
 
             getLog().info("-=-=-=-= MCPets loaded =-=-=-=-");
             getLog().info("      Plugin made by Nocsy     ");
