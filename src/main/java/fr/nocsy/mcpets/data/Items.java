@@ -26,6 +26,7 @@ public enum Items {
     UNKNOWN("unknown"),
 
     MOUNT("mount"),
+    CARRY("carry"),
     RENAME("rename"),
     PETMENU("petmenu"),
     MOUNTMENU("mountmenu"),
@@ -53,6 +54,9 @@ public enum Items {
         switch (name) {
             case "mount":
                 item = mount();
+                break;
+            case "carry":
+                item = carryBase();
                 break;
             case "rename":
                 item = rename();
@@ -118,6 +122,26 @@ public enum Items {
                 )
         );
 
+        it.setItemMeta(meta);
+        return it;
+    }
+
+    private static ItemStack carryBase() {
+        ItemStack it = new ItemStack(Material.FEATHER);
+        ItemMeta meta = it.getItemMeta();
+        meta.displayName(Language.CARRY_ITEM_NAME.getComponent());
+        meta.lore(Utils.toComponents(Language.CARRY_ITEM_DESCRIPTION.getMessage()));
+        it.setItemMeta(meta);
+        return it;
+    }
+
+    public static ItemStack carry(Pet pet, Player viewer) {
+        final boolean carried = pet.isCurrentlyCarriedBy(viewer) || pet.isCarriedOnHead();
+        final ItemStack it = new ItemStack(Material.FEATHER);
+        final ItemMeta meta = it.getItemMeta();
+        meta.displayName((carried ? Language.UNCARRY_ITEM_NAME : Language.CARRY_ITEM_NAME).getComponent());
+        meta.lore(Utils.toComponents((carried ? Language.UNCARRY_ITEM_DESCRIPTION : Language.CARRY_ITEM_DESCRIPTION).getMessage()));
+        PDCTag.set(meta, CARRY.getLocalizedName());
         it.setItemMeta(meta);
         return it;
     }

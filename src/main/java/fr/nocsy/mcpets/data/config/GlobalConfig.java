@@ -32,6 +32,8 @@ public class GlobalConfig extends AbstractConfig {
     @Getter
     private boolean mountable;
     @Getter
+    private boolean carryable;
+    @Getter
     private boolean rightClickToOpen;
     @Getter
     private boolean leftClickToOpen;
@@ -170,6 +172,8 @@ public class GlobalConfig extends AbstractConfig {
             getConfig().set("Nameable", true);
         if (getConfig().get("Mountable") == null)
             getConfig().set("Mountable", true);
+        if (getConfig().get("Carryable") == null)
+            getConfig().set("Carryable", true);
         if (getConfig().get("DistanceTeleport") == null)
             getConfig().set("DistanceTeleport", 30);
         if (getConfig().get("MaxNameLength") == null)
@@ -271,6 +275,7 @@ public class GlobalConfig extends AbstractConfig {
         sneakMode = getConfig().getBoolean("SneakMode");
         nameable = getConfig().getBoolean("Nameable");
         mountable = getConfig().getBoolean("Mountable");
+        carryable = getConfig().getBoolean("Carryable", true);
         dismountOnDamaged = getConfig().getBoolean("DismountOnDamaged");
         spawnPetOnReconnect = getConfig().getBoolean("SpawnPetOnReconnect");
         distanceTeleport = getConfig().getInt("DistanceTeleport");

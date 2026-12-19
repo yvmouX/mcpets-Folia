@@ -117,6 +117,18 @@ public class PetInteractionMenuListener implements Listener {
 
                 if (localizedName.equals(Items.MOUNT.getLocalizedName())) {
                     mount(p, pet);
+                } else if (localizedName.equals(Items.CARRY.getLocalizedName())) {
+                    final boolean currentlyCarried = pet.isCurrentlyCarriedBy(p) || pet.isCarriedOnHead();
+                    final boolean ok = pet.setCarriedByOwner(p, !currentlyCarried);
+                    if (ok) {
+                        final String plainName = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                                .serialize(Optional.ofNullable(pet.getIcon())
+                                        .filter(ItemStack::hasItemMeta)
+                                        .map(i -> i.getItemMeta().displayName())
+                                        .orElse(net.kyori.adventure.text.Component.text(pet.getId())));
+                        (!currentlyCarried ? Language.PET_CARRIED : Language.PET_UNCARRIED)
+                                .sendMessageFormatted(p, new FormatArg("%pet%", plainName));
+                    }
                 } else if (localizedName.equals(Items.RENAME.getLocalizedName())) {
                     changeName(p);
                 } else if (localizedName.equals(Items.INVENTORY.getLocalizedName())) {

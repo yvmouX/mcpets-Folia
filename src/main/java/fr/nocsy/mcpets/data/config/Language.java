@@ -18,6 +18,12 @@ public enum Language {
     MOUNT_ITEM_NAME("§6骑乘"),
     MOUNT_ITEM_DESCRIPTION("§7点击骑乘你的宠物"),
 
+    CARRY_ITEM_NAME("§d顶在头上"),
+    CARRY_ITEM_DESCRIPTION("§7让宠物乖乖趴在你的头顶"),
+
+    UNCARRY_ITEM_NAME("§e放回地面"),
+    UNCARRY_ITEM_DESCRIPTION("§7将头顶的宠物放回地面跟随"),
+
     RENAME_ITEM_NAME("§6重命名"),
     RENAME_ITEM_DESCRIPTION("§7点击重命名你的宠物"),
 
@@ -160,6 +166,11 @@ public enum Language {
     DIALOG_RENAME_CONFIRM("§a✔ 保存"),
     DIALOG_RENAME_CLEAR("§c清除昵称"),
     DIALOG_DISMOUNT_BUTTON("§e下骑"),
+    DIALOG_CARRY_BUTTON("§d▲ 顶在头上"),
+    DIALOG_UNCARRY_BUTTON("§e⬇ 放回地面"),
+    PET_CARRIED("§a已将 §6%pet% §a顶在头上！"),
+    PET_UNCARRIED("§7已将 §6%pet% §7放回地面。"),
+    CANT_CARRY_WHILE_MOUNTED("§c骑乘状态下无法将宠物顶在头上。"),
     DIALOG_REVOKE_BUTTON("§c✕ 收回"),
     DIALOG_SIGNAL_STICK_BUTTON("§b✦ 指令棒"),
     DIALOG_ACTIVE_PET_BUTTON("§a★ %pet%"),

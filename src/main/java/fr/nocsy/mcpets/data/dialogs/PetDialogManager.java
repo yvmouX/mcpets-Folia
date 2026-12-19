@@ -402,6 +402,34 @@ public final class PetDialogManager {
                     .build());
         }
 
+        // Carry on head / Put down
+        if (!commandMode && GlobalConfig.getInstance().isCarryable() && pet.isCarryable()) {
+            final boolean isCarried = pet.isCurrentlyCarriedBy(viewer) || pet.isCarriedOnHead();
+            final Component carryLabel = isCarried
+                    ? Language.DIALOG_UNCARRY_BUTTON.getComponent()
+                    : Language.DIALOG_CARRY_BUTTON.getComponent();
+            buttons.add(ActionButton.builder(carryLabel)
+                    .width(INTERACTION_BUTTON_WIDTH)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof final Player p) {
+                            FoliaScheduler.runEntity(p, () -> {
+                                if (!p.isOnline()) return;
+                                p.closeDialog();
+                                if (!pet.isStillHere()) {
+                                    Language.REVOKED_BEFORE_CHANGES.sendMessage(p);
+                                    return;
+                                }
+                                final boolean ok = pet.setCarriedByOwner(p, !isCarried);
+                                if (ok) {
+                                    (!isCarried ? Language.PET_CARRIED : Language.PET_UNCARRIED)
+                                            .sendMessageFormatted(p, new FormatArg("%pet%", petPlainName));
+                                }
+                            });
+                        }
+                    }, opts))
+                    .build());
+        }
+
         // Rename -> opens native text-input Dialog
         if (GlobalConfig.getInstance().isNameable()) {
             buttons.add(ActionButton.builder(Language.RENAME_ITEM_NAME.getComponent())

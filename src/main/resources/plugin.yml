@@ -15,6 +15,7 @@ depend:
 softdepend:
   - ModelEngine
   - BetterModel
+  - CraftEngine
   - Nexo
   - WorldGuard
   - LuckPerms

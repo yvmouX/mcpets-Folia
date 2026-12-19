@@ -53,6 +53,7 @@ import fr.nocsy.mcpets.data.livingpets.PetLevel;
 import fr.nocsy.mcpets.data.livingpets.PetStats;
 import fr.nocsy.mcpets.events.PetCastSkillEvent;
 import fr.nocsy.mcpets.events.EntityMountPetEvent;
+import fr.nocsy.mcpets.compat.CraftEngineCompat;
 import fr.nocsy.mcpets.modeler.bone.AbstractNameTag;
 
 public class Pet {
@@ -116,6 +117,16 @@ public class Pet {
 
     @Setter
     @Getter
+    private boolean carryable = false;
+
+    @Setter
+    @Getter
+    private volatile boolean carriedOnHead = false;
+
+    private volatile ScheduledTask carryYawTask;
+
+    @Setter
+    @Getter
     private boolean despawnOnDismount;
 
     @Getter
@@ -131,12 +142,82 @@ public class Pet {
     private int comingBackRange;
 
     @Setter
-    @Getter
     private ItemStack icon;
 
     @Setter
-    @Getter
     private ItemStack signalStick;
+
+    @Getter
+    @Setter
+    private String iconCraftEngineId;
+    @Getter
+    @Setter
+    private String iconDisplayName;
+    @Getter
+    @Setter
+    private List<String> iconDescription;
+    @Getter
+    @Setter
+    private volatile boolean iconResolvedCe = false;
+
+    @Getter
+    @Setter
+    private String signalStickCraftEngineId;
+    @Getter
+    @Setter
+    private String signalStickDisplayName;
+    @Getter
+    @Setter
+    private List<String> signalStickDescription;
+    @Getter
+    @Setter
+    private volatile boolean stickResolvedCe = false;
+
+    public ItemStack getIcon() {
+        if (!iconResolvedCe && iconCraftEngineId != null && !iconCraftEngineId.isBlank()) {
+            final ItemStack ceItem = CraftEngineCompat.buildItem(iconCraftEngineId);
+            if (ceItem != null) {
+                icon = applyLazyCeMeta(ceItem, this.toString(), iconDisplayName, iconDescription, true);
+                iconResolvedCe = true;
+            }
+        }
+        return icon;
+    }
+
+    public ItemStack getSignalStick() {
+        if (!stickResolvedCe && signalStickCraftEngineId != null && !signalStickCraftEngineId.isBlank()) {
+            final ItemStack ceItem = CraftEngineCompat.buildItem(signalStickCraftEngineId);
+            if (ceItem != null) {
+                signalStick = applyLazyCeMeta(ceItem, Items.buildSignalStickTag(this), signalStickDisplayName, signalStickDescription, false);
+                stickResolvedCe = true;
+            }
+        }
+        return signalStick;
+    }
+
+    private ItemStack applyLazyCeMeta(final ItemStack ceItem,
+                                      final String localName,
+                                      final String displayName,
+                                      final List<String> description,
+                                      final boolean showStats) {
+        final ItemStack result = ceItem.clone();
+        final ItemMeta meta = result.getItemMeta();
+        if (meta != null) {
+            PDCTag.set(meta, localName);
+            if (displayName != null) {
+                meta.displayName(Utils.toComponent(Utils.applyPlaceholders(owner, displayName)));
+            }
+            if (description != null) {
+                final List<Component> desc = new ArrayList<>();
+                for (final String s : description) {
+                    desc.add(Utils.toComponent(Utils.applyPlaceholders(owner, s)));
+                }
+                meta.lore(desc);
+            }
+            result.setItemMeta(meta);
+        }
+        return showStats ? applyStats(result) : result;
+    }
 
     @Getter
     @Setter
@@ -781,6 +862,21 @@ public class Pet {
                     }, 5L);
                 }
 
+                // Restore head-carry state after teleport/cross-world respawn
+                if (this.carriedOnHead && owner != null) {
+                    final UUID carryOwnerId = owner;
+                    FoliaScheduler.runEntityLater(ent, () -> {
+                        final Player p = Bukkit.getPlayer(carryOwnerId);
+                        if (p != null && p.isOnline() && this.carriedOnHead && isStillHere()) {
+                            FoliaScheduler.runEntity(p, () -> {
+                                if (p.isOnline() && this.carriedOnHead && isStillHere()) {
+                                    setCarriedByOwner(p, true);
+                                }
+                            });
+                        }
+                    }, 3L);
+                }
+
                 // Call the spawned event
                 final PetSpawnedEvent petSpawnedEvent = new PetSpawnedEvent(this);
                 Utils.callEvent(petSpawnedEvent);
@@ -1065,6 +1161,17 @@ public class Pet {
                     return;
                 }
 
+                if (carriedOnHead) {
+                    if (p.getPassengers().contains(petEntity)) {
+                        return;
+                    }
+                    final double carryDist = Utils.distance(ownerLoc, petLoc);
+                    if (carryDist <= 8.0) {
+                        setCarriedByOwner(p, true);
+                        return;
+                    }
+                }
+
                 final double distance = Utils.distance(ownerLoc, petLoc);
                 if (distance < getInstance().getComingBackRange()) {
                     PathFindingUtils.stop(mob.getEntity(), owner);
@@ -1166,6 +1273,10 @@ public class Pet {
         Debugger.send("§6Pet §7" + id + "§6 has §cdespawned§6. Reason: §a" + reason.getReason());
 
         stopAI();
+        stopCarryYawSync();
+        if (reason != PetDespawnReason.TELEPORT) {
+            carriedOnHead = false;
+        }
         removed = true;
         if (owner != null) {
             final Player ownerPlayer = Bukkit.getPlayer(owner);
@@ -1188,6 +1299,9 @@ public class Pet {
             final Runnable cleanup = () -> {
                 if (mob.getEntity() != null && MCPets.getModeler() != null) {
                     MCPets.getModeler().dismountAll(mob.getEntity().getUniqueId());
+                }
+                if (petEntity != null && petEntity.getVehicle() != null) {
+                    petEntity.leaveVehicle();
                 }
 
                 // If it's not a death, we don't let the death animation happen
@@ -1428,13 +1542,22 @@ public class Pet {
         pet.setTamingProgressSkill(tamingProgressSkill);
         pet.setTamingOverSkill(tamingOverSkill);
         pet.setMountable(mountable);
+        pet.setCarryable(carryable);
         pet.setMountPermission(mountPermission);
         pet.setDespawnOnDismount(despawnOnDismount);
         pet.setMountType(mountType);
         pet.setDefaultInventorySize(defaultInventorySize);
         pet.setAutoRide(autoRide);
-        pet.setIcon(icon);
-        pet.setSignalStick(signalStick);
+        pet.setIconCraftEngineId(iconCraftEngineId);
+        pet.setIconDisplayName(iconDisplayName);
+        pet.setIconDescription(iconDescription);
+        pet.setIconResolvedCe(iconResolvedCe);
+        pet.setSignalStickCraftEngineId(signalStickCraftEngineId);
+        pet.setSignalStickDisplayName(signalStickDisplayName);
+        pet.setSignalStickDescription(signalStickDescription);
+        pet.setStickResolvedCe(stickResolvedCe);
+        pet.setIcon(getIcon());
+        pet.setSignalStick(getSignalStick());
         pet.setOwner(owner);
         if (activeMob != null) pet.setActiveMob(activeMob);
         pet.setSignals(signals);
@@ -1475,6 +1598,97 @@ public class Pet {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Whether this pet is currently riding on the given player's head.
+     */
+    public boolean isCurrentlyCarriedBy(final Player p) {
+        return p != null && isStillHere() && p.getPassengers().contains(activeMob.getEntity().getBukkitEntity());
+    }
+
+    /**
+     * Put the pet on the owner's head (as passenger) or set it back down on the ground.
+     * Folia region-safe.
+     */
+    public boolean setCarriedByOwner(@NotNull final Player p, final boolean carry) {
+        if (carry) {
+            if (!GlobalConfig.getInstance().isCarryable() || !carryable || !isStillHere()) {
+                return false;
+            }
+            if (hasMount(p)) {
+                Language.CANT_CARRY_WHILE_MOUNTED.sendMessage(p);
+                return false;
+            }
+
+            final ActiveMob mob = this.activeMob;
+            final Entity petEntity = mob.getEntity().getBukkitEntity();
+
+            if (!Bukkit.isOwnedByCurrentRegion(petEntity)) {
+                this.carriedOnHead = true;
+                teleportToPlayer(p);
+                return true;
+            }
+
+            // Dismount any other MCPets passenger on this player's head first
+            for (final Entity passenger : new ArrayList<>(p.getPassengers())) {
+                if (passenger.equals(petEntity)) continue;
+                final Pet other = Pet.getFromEntity(passenger);
+                if (other != null) {
+                    other.setCarriedByOwner(p, false);
+                }
+            }
+
+            PathFindingUtils.stop(mob.getEntity(), owner);
+            this.carriedOnHead = true;
+            if (!p.getPassengers().contains(petEntity)) {
+                p.addPassenger(petEntity);
+            }
+            petEntity.setRotation(p.getLocation().getYaw(), 0f);
+            mob.signalMob(mob.getEntity(), "CARRY_START");
+            startCarryYawSync(p);
+            return true;
+        }
+
+        this.carriedOnHead = false;
+        stopCarryYawSync();
+        if (isStillHere()) {
+            final ActiveMob mob = this.activeMob;
+            final Entity petEntity = mob.getEntity().getBukkitEntity();
+            FoliaScheduler.runEntity(p, () -> {
+                if (p.isOnline() && p.getPassengers().contains(petEntity)) {
+                    p.removePassenger(petEntity);
+                }
+            });
+            FoliaScheduler.runEntity(petEntity, () -> {
+                if (mob.getEntity() != null && !mob.isDead()) {
+                    mob.signalMob(mob.getEntity(), "CARRY_END");
+                }
+            });
+        }
+        return true;
+    }
+
+    private void startCarryYawSync(@NotNull final Player p) {
+        stopCarryYawSync();
+        this.carryYawTask = FoliaScheduler.runEntityTimer(p, () -> {
+            if (!carriedOnHead || removed || !p.isOnline() || !isStillHere()) {
+                stopCarryYawSync();
+                return;
+            }
+            final Entity petEntity = activeMob.getEntity().getBukkitEntity();
+            if (Bukkit.isOwnedByCurrentRegion(petEntity) && p.getPassengers().contains(petEntity)) {
+                petEntity.setRotation(p.getLocation().getYaw(), 0f);
+            }
+        }, this::stopCarryYawSync, 2L, 2L);
+    }
+
+    public void stopCarryYawSync() {
+        final ScheduledTask task = this.carryYawTask;
+        this.carryYawTask = null;
+        if (task != null) {
+            task.cancel();
+        }
     }
 
     /**

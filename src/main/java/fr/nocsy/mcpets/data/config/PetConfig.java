@@ -26,6 +26,7 @@ import fr.nocsy.mcpets.data.PetSkin;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.utils.debug.Debugger;
 import fr.nocsy.mcpets.utils.PetAnnouncement;
+import fr.nocsy.mcpets.compat.CraftEngineCompat;
 import fr.nocsy.mcpets.data.livingpets.PetLevel;
 
 public class PetConfig extends AbstractConfig {
@@ -70,7 +71,7 @@ public class PetConfig extends AbstractConfig {
         if (getConfig().get("ComingBackRange") == null)
             getConfig().set("ComingBackRange", 3);
         reorderKeys("Id", "MythicMob", "Permission", "Distance", "SpawnRange", "ComingBackRange",
-                "Mountable", "MountType", "MountPermission", "DespawnOnDismount", "AutoRide",
+                "Mountable", "Carryable", "MountType", "MountPermission", "DespawnOnDismount", "AutoRide",
                 "Invulnerable", "InventorySize", "UseDefaultMythicMobsName",
                 "DespawnSkill", "SpawnSkill", "Taming", "Icon", "Signals", "Levels");
         save();
@@ -180,6 +181,7 @@ public class PetConfig extends AbstractConfig {
         } else {
             pet.setMountable(getConfig().getBoolean("Mountable"));
         }
+        pet.setCarryable(getConfig().getBoolean("Carryable", false));
         if (mountType == null) mountType = "walking";
         pet.setDespawnOnDismount(despawnOnDismount);
         pet.setAutoRide(autoRide);
@@ -198,14 +200,38 @@ public class PetConfig extends AbstractConfig {
         pet.setTamingProgressSkill(tamingSkillName);
         pet.setTamingOverSkill(tamingOverSkillName);
 
+        final String iconCeId = getConfig().getString("Icon.CraftEngineId");
+        final String iconName = resolveConfiguredItemName("Icon", "§cIcon (not set)");
+        final List<String> iconDesc = getConfig().getStringList("Icon.Description");
+        pet.setIconCraftEngineId(iconCeId);
+        pet.setIconDisplayName(iconName);
+        pet.setIconDescription(iconDesc);
+        pet.setIconResolvedCe(false);
+
         final ItemStack icon = legacyItemRead(pet.getIcon(), true, pet.toString(), "§cIcon (not set)", "Icon");
         pet.setIcon(icon);
+
+        final String stickCeId = getConfig().getString("Signals.Item.CraftEngineId");
+        final String stickName = resolveConfiguredItemName("Signals.Item", "§cSignal stick (not set)");
+        final List<String> stickDesc = getConfig().getStringList("Signals.Item.Description");
+        pet.setSignalStickCraftEngineId(stickCeId);
+        pet.setSignalStickDisplayName(stickName);
+        pet.setSignalStickDescription(stickDesc);
+        pet.setStickResolvedCe(false);
 
         final ItemStack signalStickItem = legacyItemRead(pet.getSignalStick(), false, Items.buildSignalStickTag(pet), "§cSignal stick (not set)", "Signals.Item");
         pet.setSignalStick(signalStickItem);
 
         reloadSkins();
         reloadLevels();
+    }
+
+    private String resolveConfiguredItemName(final String path, final String defaultName) {
+        String name = getConfig().getString(path + ".Name");
+        if (name == null || name.isEmpty()) {
+            name = getConfig().getString(path + ".DisplayName");
+        }
+        return name != null ? name : defaultName;
     }
 
     private ItemStack legacyItemRead(final ItemStack item, final boolean showStats, final String localName, final String defaultName, final String path) {
@@ -228,12 +254,24 @@ public class PetConfig extends AbstractConfig {
                 name = defaultName;
             }
             final String mat = getConfig().getString(path + ".Material");
+            final String craftEngineId = getConfig().getString(path + ".CraftEngineId", "");
             final String itemsAdder = getConfig().getString(path + ".ItemsAdder", "");
             final int data = getConfig().getInt(path + ".CustomModelData");
             final String textureBase = getConfig().getString(path + ".TextureBase64");
             final String itemModel = getConfig().getString(path + ".ItemModel");
             final String tooltipStyle = getConfig().getString(path + ".TooltipStyle");
             final List<String> description = getConfig().getStringList(path + ".Description");
+
+            if (craftEngineId != null && !craftEngineId.isBlank()) {
+                final ItemStack ceItem = CraftEngineCompat.buildItem(craftEngineId);
+                if (ceItem != null) {
+                    itemStack = applyCraftEngineMeta(ceItem, localName, name, description, showStats);
+                    if ("Icon".equals(path)) pet.setIconResolvedCe(true);
+                    else if ("Signals.Item".equals(path)) pet.setStickResolvedCe(true);
+                    return itemStack;
+                }
+            }
+
             itemStack = pet.buildItem(
                     item, showStats, localName,
                     name, description, mat, data, textureBase, itemModel, tooltipStyle
@@ -291,6 +329,30 @@ public class PetConfig extends AbstractConfig {
             }
         }
         return itemStack;
+    }
+
+    private ItemStack applyCraftEngineMeta(final ItemStack ceItem,
+                                           final String localName,
+                                           final String name,
+                                           final List<String> description,
+                                           final boolean showStats) {
+        final ItemStack result = ceItem.clone();
+        final ItemMeta meta = result.getItemMeta();
+        if (meta != null) {
+            PDCTag.set(meta, localName);
+            if (name != null) {
+                meta.displayName(Utils.toComponent(Utils.applyPlaceholders(pet.getOwner(), name)));
+            }
+            if (description != null) {
+                final List<Component> desc = new ArrayList<>();
+                for (final String s : description) {
+                    desc.add(Utils.toComponent(Utils.applyPlaceholders(pet.getOwner(), s)));
+                }
+                meta.lore(desc);
+            }
+            result.setItemMeta(meta);
+        }
+        return showStats ? pet.applyStats(result) : result;
     }
 
     private void reloadLevels() {

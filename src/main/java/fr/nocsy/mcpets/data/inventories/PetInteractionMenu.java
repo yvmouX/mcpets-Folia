@@ -45,6 +45,11 @@ public class PetInteractionMenu {
             inventory.setItem(3, Items.RENAME.getItem());
         if (GlobalConfig.getInstance().isMountable() && pet.isMountable())
             inventory.setItem(5, Items.MOUNT.getItem());
+        if (GlobalConfig.getInstance().isCarryable() && pet.isCarryable()) {
+            final org.bukkit.entity.Player viewer = owner != null ? org.bukkit.Bukkit.getPlayer(owner) : null;
+            final int carrySlot = (GlobalConfig.getInstance().isMountable() && pet.isMountable()) ? 1 : 5;
+            inventory.setItem(carrySlot, Items.carry(pet, viewer));
+        }
         if (!pet.getSignals().isEmpty() && pet.isEnableSignalStickFromMenu())
             inventory.setItem(6, pet.getSignalStick());
         if (pet.getInventorySize() > 0)
