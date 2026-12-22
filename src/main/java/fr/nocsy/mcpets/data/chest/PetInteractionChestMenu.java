@@ -37,7 +37,7 @@ public final class PetInteractionChestMenu implements MenuTemplate {
     @Override
     public String[] layout() {
         return new String[]{
-                "`info`.......`status_badge`",
+                "`status_badge`........",
                 ".........",
                 "....`pet_card`....",
                 ".........",
@@ -52,7 +52,7 @@ public final class PetInteractionChestMenu implements MenuTemplate {
                 "`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`",
                 "`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`",
                 "`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`",
-                "`back`.`toggle_primary``toggle_primary``toggle_primary``toggle_primary``toggle_primary`.`close`"
+                "`back`.......`close`"
         };
     }
 
@@ -62,11 +62,8 @@ public final class PetInteractionChestMenu implements MenuTemplate {
         b.clickCooldown(250L);
         b.allowUndefinedDotAsEmpty(true);
 
-        b.symbol("info")
-                .of(Items.ofCustom("head:{player}").name("<bold><#FFD166>✦ {pet_name}</#FFD166></bold>"));
-
         b.symbol("status_badge")
-                .of(Items.of(Material.LIME_DYE).name("<#52E585>● {pet_status}</#52E585>"));
+                .of(Items.of(Material.LIME_DYE).name("<#52E585>● {pet_name} · {pet_status}</#52E585>"));
 
         // 动态成品宠物卡（Lore 模板由 extra.pet-card 配置）
         b.symbol("pet_card")
@@ -105,7 +102,7 @@ public final class PetInteractionChestMenu implements MenuTemplate {
         b.symbol("act_revoke")
                 .clickCooldown(350L)
                 .of(Items.of(Material.RED_DYE).name("<bold><#F87171>✕ 收回宠物</#F87171></bold>"))
-                .onClick((slot, ctx) -> manager.handleRevokeSingleAction(ctx.viewer(), ctx));
+                .onClick((slot, ctx) -> manager.handleRevokeAction(ctx.viewer(), ctx));
 
         b.symbol("back")
                 .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回列表</#F8FAFC>"))
@@ -113,11 +110,6 @@ public final class PetInteractionChestMenu implements MenuTemplate {
                     manager.playClickSound(ctx.viewer());
                     manager.navigateBackFromInteraction(ctx.viewer());
                 });
-
-        b.symbol("toggle_primary")
-                .clickCooldown(350L)
-                .of(Items.of(Material.NETHER_STAR).name("<bold><#FFD166>✦ 快捷互动</#FFD166></bold>"))
-                .onClick((slot, ctx) -> manager.handleTogglePrimary(ctx.viewer(), ctx));
 
         b.symbol("close")
                 .of(Items.of(Material.BARRIER).name("<#F87171>关闭菜单</#F87171>"))

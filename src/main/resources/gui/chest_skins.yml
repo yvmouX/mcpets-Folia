@@ -1,6 +1,9 @@
 # ==============================================================================
 # MCPets · 宠物皮肤箱子界面（10 行全屏 · YLib Menu v2 配置驱动）
 # ==============================================================================
+# 支持 /mcpets reload 热重载；Java 端自动渲染 4 切片 2× HD 底板，
+# 基岩端因不支持 10 行虚拟下背包，自动平滑回退至经典箱子菜单。
+# ==============================================================================
 
 version: 2
 id: 'mcpets:skins'
@@ -13,21 +16,21 @@ options:
   interaction: READ_ONLY
   click-cooldown-ms: 250
 
-# 6 行上区：Row 0 宠物卡与翻页/返回互动 + Rows 1..4 28 格皮肤列表 + Row 5 留白
+# 6 行上区：Row 0 宠物卡与按需翻页 + Rows 1..4 28 格皮肤列表 + Row 5 留白
 layout:
-  - '`pet_card`.....`prev``next``back_interact`'
+  - '`pet_card`......`prev``next`'
   - '.SSSSSSS.'
   - '.SSSSSSS.'
   - '.SSSSSSS.'
   - '.SSSSSSS.'
   - '.........'
 
-# 4 行虚拟下区：Rows 6..8 三大页签 3×3 热区 + Row 9 返回 / 恢复默认外观 / 关闭
+# 4 行虚拟下区：Rows 6..8 左右对称 4×3 双卡（当前外观 / 恢复默认）+ Row 9 唯一返回 / 关闭
 player-layout:
-  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`'
-  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`'
-  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`'
-  - '`back`.`reset_skin``reset_skin``reset_skin``reset_skin``reset_skin`.`close`'
+  - '`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`'
+  - '`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`'
+  - '`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`'
+  - '`back`.......`close`'
 
 extra:
   ui-overlay:
@@ -41,6 +44,7 @@ extra:
       bl: 'pt_menu:mcpets/bg_mcpets_skins_bl'
       br: 'pt_menu:mcpets/bg_mcpets_skins_br'
   pet-card:
+    active-glow: false
     lore:
       - ''
       - '<#9CA3AF>当前外观  </#9CA3AF><#FFD166>{pet_skin}</#FFD166>'
@@ -72,11 +76,11 @@ icons:
         lore:
           - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
         flags: ALL
-      - id: prev_disabled
-        material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#6B7280>◀ 上一页</#6B7280>'
-        lore:
-          - '<#6B7280>已是第一页</#6B7280>'
+      - id: prev_hidden
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: ' '
+        lore: []
+        hide-tooltip: true
         flags: ALL
 
   next:
@@ -89,44 +93,20 @@ icons:
         lore:
           - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
         flags: ALL
-      - id: next_disabled
-        material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#6B7280>下一页 ▶</#6B7280>'
-        lore:
-          - '<#6B7280>已是最后一页</#6B7280>'
+      - id: next_hidden
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: ' '
+        lore: []
+        hide-tooltip: true
         flags: ALL
 
-  back_interact:
-    material: 'ce:pt_menu:mcpets/ui_btn_back'
-    name: '<#F8FAFC>◀ 返回宠物互动</#F8FAFC>'
-    lore: []
-    flags: ALL
-
-  tab_pets:
+  cur_skin:
     material: 'ce:pt_menu:mcpets/ui_blank'
-    name: '<#FFD166>✦ 我的宠物</#FFD166>'
+    name: '<bold><#F0ABFC>✦ 当前穿戴外观</#F0ABFC></bold>'
     lore:
-      - '<#9CA3AF>▶ 返回宠物列表</#9CA3AF>'
-    flags: ALL
-
-  tab_mounts:
-    material: 'ce:pt_menu:mcpets/ui_blank'
-    name: '<#7DD3FC>✦ 我的坐骑</#7DD3FC>'
-    lore:
-      - '<#9CA3AF>▶ 返回坐骑列表</#9CA3AF>'
-    flags: ALL
-
-  tab_interact:
-    material: 'ce:pt_menu:mcpets/ui_blank'
-    name: '<bold><#F0ABFC>✦ 返回互动</#F0ABFC></bold>'
-    lore:
-      - '<#9CA3AF>回到 {pet_name} 互动面板</#9CA3AF>'
-    flags: ALL
-
-  back:
-    material: 'ce:pt_menu:mcpets/ui_btn_back'
-    name: '<#F8FAFC>◀ 返回宠物互动</#F8FAFC>'
-    lore: []
+      - '<#9CA3AF>外观  </#9CA3AF><#FFD166>{pet_skin}</#FFD166>'
+      - '<#9CA3AF>已解锁  </#9CA3AF><#F3F4F6>{skins_count} 套皮肤</#F3F4F6>'
+      - '<#6B7280>仅展示当前穿戴状态</#6B7280>'
     flags: ALL
 
   reset_skin:
@@ -142,10 +122,16 @@ icons:
         flags: ALL
       - id: reset_already_default
         material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<#9CA3AF>当前已是默认外观</#9CA3AF>'
+        name: '<#9CA3AF>↺ 当前已是默认外观</#9CA3AF>'
         lore:
-          - '<#6B7280>▶ 点击返回宠物互动</#6B7280>'
+          - '<#6B7280>穿戴皮肤后可在此一键恢复默认</#6B7280>'
         flags: ALL
+
+  back:
+    material: 'ce:pt_menu:mcpets/ui_btn_back'
+    name: '<#F8FAFC>◀ 返回伙伴互动</#F8FAFC>'
+    lore: []
+    flags: ALL
 
   close:
     material: 'ce:pt_menu:mcpets/ui_blank'

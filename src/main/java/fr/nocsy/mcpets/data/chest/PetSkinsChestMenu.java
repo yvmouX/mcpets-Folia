@@ -46,7 +46,7 @@ public final class PetSkinsChestMenu implements MenuTemplate {
     @Override
     public String[] layout() {
         return new String[]{
-                "`pet_card`.....`prev``next``back_interact`",
+                "`pet_card`......`prev``next`",
                 ".SSSSSSS.",
                 ".SSSSSSS.",
                 ".SSSSSSS.",
@@ -58,10 +58,10 @@ public final class PetSkinsChestMenu implements MenuTemplate {
     @Override
     public String[] playerLayout() {
         return new String[]{
-                "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`",
-                "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`",
-                "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_interact``tab_interact``tab_interact`",
-                "`back`.`reset_skin``reset_skin``reset_skin``reset_skin``reset_skin`.`close`"
+                "`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`",
+                "`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`",
+                "`cur_skin``cur_skin``cur_skin``cur_skin`.`reset_skin``reset_skin``reset_skin``reset_skin`",
+                "`back`.......`close`"
         };
     }
 
@@ -81,10 +81,6 @@ public final class PetSkinsChestMenu implements MenuTemplate {
         b.symbol("next")
                 .of(Items.of(Material.SPECTRAL_ARROW).name("<#F8FAFC>下一页 ▶</#F8FAFC>"))
                 .onClick((slot, ctx) -> manager.handleNextPage(ctx));
-
-        b.symbol("back_interact")
-                .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回宠物互动</#F8FAFC>"))
-                .onClick((slot, ctx) -> returnToInteraction(ctx.viewer()));
 
         b.symbol('S', "skin_entry")
                 .pageItems(new PageSource() {
@@ -126,34 +122,18 @@ public final class PetSkinsChestMenu implements MenuTemplate {
                     manager.handleApplySkin(viewer, ctx, skins.get(idx));
                 });
 
-        b.symbol("tab_pets")
-                .of(Items.of(Material.PAPER).name("<#FFD166>✦ 我的宠物</#FFD166>"))
-                .onClick((slot, ctx) -> {
-                    final Player viewer = ctx.viewer();
-                    manager.playClickSound(viewer);
-                    manager.openPets(viewer, viewer, null, 0);
-                });
-
-        b.symbol("tab_mounts")
-                .of(Items.of(Material.SADDLE).name("<#7DD3FC>✦ 我的坐骑</#7DD3FC>"))
-                .onClick((slot, ctx) -> {
-                    final Player viewer = ctx.viewer();
-                    manager.playClickSound(viewer);
-                    manager.openMounts(viewer, viewer, 0);
-                });
-
-        b.symbol("tab_interact")
-                .of(Items.of(Material.ARMOR_STAND).name("<bold><#F0ABFC>✦ 返回互动</#F0ABFC></bold>"))
-                .onClick((slot, ctx) -> returnToInteraction(ctx.viewer()));
-
-        b.symbol("back")
-                .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回宠物互动</#F8FAFC>"))
-                .onClick((slot, ctx) -> returnToInteraction(ctx.viewer()));
+        // 纯状态预览卡（不触发跳页）
+        b.symbol("cur_skin")
+                .of(Items.of(Material.ARMOR_STAND).name("<bold><#F0ABFC>✦ 当前穿戴外观</#F0ABFC></bold>"));
 
         b.symbol("reset_skin")
                 .clickCooldown(350L)
                 .of(Items.of(Material.MILK_BUCKET).name("<bold><#FFD166>↺ 恢复默认外观</#FFD166></bold>"))
                 .onClick((slot, ctx) -> manager.handleResetSkin(ctx.viewer(), ctx));
+
+        b.symbol("back")
+                .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回伙伴互动</#F8FAFC>"))
+                .onClick((slot, ctx) -> manager.handleReturnFromSkins(ctx.viewer()));
 
         b.symbol("close")
                 .of(Items.of(Material.BARRIER).name("<#F87171>关闭菜单</#F87171>"))
@@ -161,15 +141,5 @@ public final class PetSkinsChestMenu implements MenuTemplate {
                     manager.playClickSound(ctx.viewer());
                     ctx.menu().close();
                 });
-    }
-
-    private void returnToInteraction(final Player viewer) {
-        manager.playClickSound(viewer);
-        final Pet pet = manager.resolveSelectedPet(viewer);
-        if (pet != null && pet.isStillHere()) {
-            manager.openInteraction(viewer, pet, pet.isMount(), manager.stateFor(viewer).commandMode);
-        } else {
-            manager.navigateBackFromInteraction(viewer);
-        }
     }
 }

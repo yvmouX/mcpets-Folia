@@ -9,7 +9,6 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +16,6 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 配置驱动箱子菜单 {@code extra.*} 动态卡片、文案、空状态与材质回退表加载器。
+ * 配置驱动箱子菜单 {@code extra.*} 动态卡片、文案、空状态、底栏状态牌与材质回退表加载器。
  * 支持从磁盘配置覆盖内置默认配置，并随 {@code /mcpets reload} 热重载。
  */
 public final class PetChestCardSpec {
@@ -56,19 +54,22 @@ public final class PetChestCardSpec {
     private final Map<String, String> messages;
     private final Map<String, Items> emptyHints;
     private final Map<String, CardFormat> cardFormats;
+    private final ActiveSummarySpec activeSummary;
 
     private PetChestCardSpec(
             final Map<String, Material> fallbackMaterials,
             final Map<String, String> labels,
             final Map<String, String> messages,
             final Map<String, Items> emptyHints,
-            final Map<String, CardFormat> cardFormats
+            final Map<String, CardFormat> cardFormats,
+            final ActiveSummarySpec activeSummary
     ) {
         this.fallbackMaterials = Map.copyOf(fallbackMaterials);
         this.labels = Map.copyOf(labels);
         this.messages = Map.copyOf(messages);
         this.emptyHints = Map.copyOf(emptyHints);
         this.cardFormats = Map.copyOf(cardFormats);
+        this.activeSummary = activeSummary;
     }
 
     public static PetChestCardSpec loadAll(final Plugin plugin) {
@@ -77,6 +78,7 @@ public final class PetChestCardSpec {
         final Map<String, String> messages = new LinkedHashMap<>();
         final Map<String, Items> emptyHints = new LinkedHashMap<>();
         final Map<String, CardFormat> formats = new LinkedHashMap<>();
+        ActiveSummarySpec activeSummary = ActiveSummarySpec.DEFAULT;
 
         final Map<String, String> menuPaths = new LinkedHashMap<>();
         menuPaths.put(PetChestManager.MENU_ID_PETS, PetChestManager.PETS_CONFIG_PATH);
@@ -100,6 +102,11 @@ public final class PetChestCardSpec {
             mergeStringSection(bundled, "extra.messages", messages);
             mergeStringSection(disk, "extra.messages", messages);
 
+            final ActiveSummarySpec parsedSummary = parseActiveSummary(disk, bundled);
+            if (parsedSummary != null) {
+                activeSummary = parsedSummary;
+            }
+
             final Items emptyHint = parseEmptyHint(plugin, disk, bundled);
             if (emptyHint != null) {
                 emptyHints.put(menuId, emptyHint);
@@ -113,7 +120,7 @@ public final class PetChestCardSpec {
             }
         }
 
-        return new PetChestCardSpec(fallbacks, labels, messages, emptyHints, formats);
+        return new PetChestCardSpec(fallbacks, labels, messages, emptyHints, formats, activeSummary);
     }
 
     public Material fallbackMaterial(final String ceId) {
@@ -141,6 +148,10 @@ public final class PetChestCardSpec {
 
     public CardFormat cardFormat(final String menuId, final String cardKey) {
         return cardFormats.getOrDefault(menuId + ":" + cardKey, CardFormat.EMPTY);
+    }
+
+    public ActiveSummarySpec activeSummary() {
+        return activeSummary;
     }
 
     public static Component parseRich(final String text) {
@@ -185,23 +196,6 @@ public final class PetChestCardSpec {
         return out.toString();
     }
 
-    public ItemStack renderEmptyHint(final Plugin plugin, final String menuId, final Map<String, String> vars) {
-        final Items spec = emptyHints.get(menuId);
-        if (spec == null) {
-            return Items.markUiItem(new ItemStack(Material.BARRIER));
-        }
-        final String name = spec.name() == null ? null : replaceVars(spec.name(), vars);
-        List<String> lore = null;
-        if (spec.lore() != null) {
-            lore = new ArrayList<>(spec.lore().size());
-            for (final String line : spec.lore()) {
-                lore.add(replaceVars(line, vars));
-            }
-        }
-        final ItemStack stack = spec.render(null, name, lore, plugin);
-        return Items.markUiItem(stack != null ? stack : new ItemStack(Material.BARRIER));
-    }
-
     private static void mergeFallbackMaterials(@Nullable final YamlConfiguration yaml, final Map<String, Material> out) {
         if (yaml == null) {
             return;
@@ -239,6 +233,23 @@ public final class PetChestCardSpec {
         }
     }
 
+    private static @Nullable ActiveSummarySpec parseActiveSummary(@Nullable final YamlConfiguration disk,
+                                                                  @Nullable final YamlConfiguration bundled) {
+        final ConfigurationSection b = bundled == null ? null : bundled.getConfigurationSection("extra.active-summary");
+        final ConfigurationSection d = disk == null ? null : disk.getConfigurationSection("extra.active-summary");
+        if (b == null && d == null) {
+            return null;
+        }
+        final String activeName = pickString(d, b, "active-name", ActiveSummarySpec.DEFAULT.activeName());
+        final List<String> activeLore = pickListOrFallback(d, b, "active-lore", ActiveSummarySpec.DEFAULT.activeLore());
+        final boolean activeGlow = d != null && d.contains("active-glow")
+                ? d.getBoolean("active-glow", true)
+                : (b == null || b.getBoolean("active-glow", true));
+        final String emptyName = pickString(d, b, "empty-name", ActiveSummarySpec.DEFAULT.emptyName());
+        final List<String> emptyLore = pickListOrFallback(d, b, "empty-lore", ActiveSummarySpec.DEFAULT.emptyLore());
+        return new ActiveSummarySpec(activeName, activeLore, activeGlow, emptyName, emptyLore);
+    }
+
     private static @Nullable Items parseEmptyHint(final Plugin plugin,
                                                   @Nullable final YamlConfiguration disk,
                                                   @Nullable final YamlConfiguration bundled) {
@@ -262,15 +273,26 @@ public final class PetChestCardSpec {
         final boolean activeGlow = d != null && d.contains("active-glow")
                 ? d.getBoolean("active-glow", true)
                 : (b == null || b.getBoolean("active-glow", true));
-        final String activePrefix = d != null && d.contains("active-prefix")
-                ? d.getString("active-prefix", "")
-                : (b == null ? "" : b.getString("active-prefix", ""));
+        final String activePrefix = pickString(d, b, "active-prefix", "");
         final List<String> lore = pickList(d, b, "lore");
         final List<String> activeLore = pickList(d, b, "active-lore");
         final List<String> idleLore = pickList(d, b, "idle-lore");
         final List<String> readonlyLore = pickList(d, b, "readonly-lore");
         final List<String> availableLore = pickList(d, b, "available-lore");
         return new CardFormat(activeGlow, activePrefix, lore, activeLore, idleLore, readonlyLore, availableLore);
+    }
+
+    private static String pickString(@Nullable final ConfigurationSection primary,
+                                     @Nullable final ConfigurationSection fallback,
+                                     final String key,
+                                     final String def) {
+        if (primary != null && primary.isString(key)) {
+            return primary.getString(key, def);
+        }
+        if (fallback != null && fallback.isString(key)) {
+            return fallback.getString(key, def);
+        }
+        return def;
     }
 
     private static List<String> pickList(@Nullable final ConfigurationSection primary,
@@ -283,6 +305,19 @@ public final class PetChestCardSpec {
             return List.copyOf(fallback.getStringList(key));
         }
         return Collections.emptyList();
+    }
+
+    private static List<String> pickListOrFallback(@Nullable final ConfigurationSection primary,
+                                                   @Nullable final ConfigurationSection fallback,
+                                                   final String key,
+                                                   final List<String> def) {
+        if (primary != null && primary.isList(key)) {
+            return List.copyOf(primary.getStringList(key));
+        }
+        if (fallback != null && fallback.isList(key)) {
+            return List.copyOf(fallback.getStringList(key));
+        }
+        return def;
     }
 
     private static @Nullable YamlConfiguration loadBundled(@Nullable final Plugin plugin, final String path) {
@@ -327,5 +362,21 @@ public final class PetChestCardSpec {
     ) {
         public static final CardFormat EMPTY = new CardFormat(
                 true, "", List.of(), List.of(), List.of(), List.of(), List.of());
+    }
+
+    public record ActiveSummarySpec(
+            String activeName,
+            List<String> activeLore,
+            boolean activeGlow,
+            String emptyName,
+            List<String> emptyLore
+    ) {
+        public static final ActiveSummarySpec DEFAULT = new ActiveSummarySpec(
+                "<bold><#52E585>当前出战 · {active_summary_name}</#52E585></bold>",
+                List.of("<#FFD166>左键 <#9CA3AF>互动  <#6B7280>|  <#F87171>右键 <#9CA3AF>收回"),
+                true,
+                "<#9CA3AF>当前无出战伙伴</#9CA3AF>",
+                List.of("<#6B7280>点击上方列表即可召唤</#6B7280>")
+        );
     }
 }

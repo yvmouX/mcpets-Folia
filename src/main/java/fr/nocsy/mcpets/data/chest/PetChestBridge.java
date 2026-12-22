@@ -23,6 +23,8 @@ interface PetChestBridge {
 
     void clearPlayer(@Nullable UUID playerId);
 
+    boolean isBedrock(@NotNull Player viewer);
+
     boolean openPets(@NotNull Player viewer,
                      @NotNull Player targetOwner,
                      @Nullable Category filterCategory,

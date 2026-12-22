@@ -46,7 +46,7 @@ public final class MountsChestMenu implements MenuTemplate {
     @Override
     public String[] layout() {
         return new String[]{
-                "`info`.....`prev``next``revoke_active`",
+                "`info`......`prev``next`",
                 ".MMMMMMM.",
                 ".MMMMMMM.",
                 ".MMMMMMM.",
@@ -61,7 +61,7 @@ public final class MountsChestMenu implements MenuTemplate {
                 "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`",
                 "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`",
                 "`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`",
-                "`back_menu`.`manage_active``manage_active``manage_active``manage_active``manage_active`.`close`"
+                "`back_menu`..`active_bar``active_icon``active_bar`..`close`"
         };
     }
 
@@ -82,11 +82,6 @@ public final class MountsChestMenu implements MenuTemplate {
                 .of(Items.of(Material.SPECTRAL_ARROW).name("<#F8FAFC>下一页 ▶</#F8FAFC>"))
                 .onClick((slot, ctx) -> manager.handleNextPage(ctx));
 
-        b.symbol("revoke_active")
-                .clickCooldown(350L)
-                .of(Items.of(Material.RED_DYE).name("<#F87171>✕ 收回出战宠物</#F87171>"))
-                .onClick((slot, ctx) -> manager.handleRevokeAllActive(ctx.viewer(), ctx));
-
         b.symbol('M', "mount_entry")
                 .pageItems(new PageSource() {
                     @Override
@@ -101,9 +96,7 @@ public final class MountsChestMenu implements MenuTemplate {
                         }
                         final int end = Math.min(list.size(), start + perPage);
                         final boolean viewingSelf = manager.isViewingSelf(viewer);
-                        final Map<String, Pet> activeById = viewingSelf
-                                ? manager.indexActivePets(viewer)
-                                : Collections.emptyMap();
+                        final Map<String, Pet> activeById = manager.indexActivePets(manager.resolveTargetOwner(viewer));
                         final List<ItemStack> out = new ArrayList<>(end - start);
                         for (int i = start; i < end; i++) {
                             final Pet mount = list.get(i);
@@ -143,16 +136,21 @@ public final class MountsChestMenu implements MenuTemplate {
                 .onClick((slot, ctx) -> {
                     final Player viewer = ctx.viewer();
                     manager.playClickSound(viewer);
-                    manager.openCategories(viewer, null, 0);
+                    manager.openCategoriesForOwner(viewer, manager.resolveTargetOwner(viewer), null, 0);
                 });
 
         b.symbol("back_menu")
-                .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回上级菜单</#F8FAFC>"));
+                .of(Items.of(Material.ARROW).name("<#F8FAFC>◀ 返回图鉴与装扮</#F8FAFC>"));
 
-        b.symbol("manage_active")
-                .clickCooldown(350L)
-                .of(Items.of(Material.NETHER_STAR).name("<bold><#7DD3FC>✦ 管理出战坐骑</#7DD3FC></bold>"))
-                .onClick((slot, ctx) -> manager.handleManageActive(ctx.viewer(), true));
+        b.symbol("active_bar")
+                .clickCooldown(300L)
+                .of(Items.of(Material.PAPER).name("<#9CA3AF>当前无出战伙伴</#9CA3AF>"))
+                .onClick((slot, ctx) -> manager.handleActiveBarClick(ctx, true, menuId()));
+
+        b.symbol("active_icon")
+                .clickCooldown(300L)
+                .of(Items.ofStack(ctx -> manager.buildActiveSummaryIcon(ctx.viewer(), true)))
+                .onClick((slot, ctx) -> manager.handleActiveBarClick(ctx, true, menuId()));
 
         b.symbol("close")
                 .of(Items.of(Material.BARRIER).name("<#F87171>关闭菜单</#F87171>"))

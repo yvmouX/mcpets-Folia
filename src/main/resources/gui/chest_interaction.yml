@@ -1,6 +1,9 @@
 # ==============================================================================
 # MCPets · 宠物 / 坐骑互动箱子界面（10 行全屏 · YLib Menu v2 配置驱动）
 # ==============================================================================
+# 支持 /mcpets reload 热重载；Java 端自动渲染 4 切片 2× HD 底板，
+# 基岩端因不支持 10 行虚拟下背包，自动平滑回退至经典箱子菜单。
+# ==============================================================================
 
 version: 2
 id: 'mcpets:interaction'
@@ -13,21 +16,21 @@ options:
   interaction: READ_ONLY
   click-cooldown-ms: 250
 
-# 6 行上区：Row 0 头像与状态徽章 + Row 2 居中宠物卡 + Row 4 四枚功能徽章
+# 6 行上区：Row 0 状态徽章 + Row 2 居中宠物卡 + Row 4 四枚独立随行动作
 layout:
-  - '`info`.......`status_badge`'
+  - '`status_badge`........'
   - '.........'
   - '....`pet_card`....'
   - '.........'
   - '.`act_carry`.`act_mount`.`act_inv`.`act_stick`.'
   - '.........'
 
-# 4 行虚拟下区：Rows 6..8 重命名/皮肤/收回 3×3 互动大卡 + Row 9 返回 / 主操作 / 关闭
+# 4 行虚拟下区：Rows 6..8 重命名/皮肤/收回(重新召唤) 3×3 管理卡 + Row 9 唯一返回 / 关闭
 player-layout:
   - '`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`'
   - '`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`'
   - '`act_rename``act_rename``act_rename``act_skins``act_skins``act_skins``act_revoke``act_revoke``act_revoke`'
-  - '`back`.`toggle_primary``toggle_primary``toggle_primary``toggle_primary``toggle_primary`.`close`'
+  - '`back`.......`close`'
 
 extra:
   ui-overlay:
@@ -41,6 +44,7 @@ extra:
       bl: 'pt_menu:mcpets/bg_mcpets_interaction_bl'
       br: 'pt_menu:mcpets/bg_mcpets_interaction_br'
   pet-card:
+    active-glow: true
     lore:
       - ''
       - '<#9CA3AF>昵称  </#9CA3AF><#F3F4F6>{pet_nickname}</#F3F4F6>'
@@ -48,34 +52,36 @@ extra:
       - '<#9CA3AF>状态  </#9CA3AF><#52E585>{pet_status}</#52E585>'
 
 icons:
-  info:
-    material: 'head:{player}'
-    name: '<bold><#FFD166>✦ {pet_name}</#FFD166></bold>'
-    lore:
-      - '<#9CA3AF>类型  </#9CA3AF><#F3F4F6>{pet_type}</#F3F4F6>'
-      - '<#9CA3AF>昵称  </#9CA3AF><#F3F4F6>{pet_nickname}</#F3F4F6>'
-      - '<#9CA3AF>状态  </#9CA3AF><#52E585>{pet_status}</#52E585>'
-    flags: ALL
-
   status_badge:
     states:
       - id: badge_active
         condition:
           mcpets: pet_active
         material: 'ce:pt_menu:mcpets/ui_badge_active'
-        name: '<#52E585>● {pet_status}</#52E585>'
+        name: '<#52E585>● {pet_name} · {pet_status}</#52E585>'
         lore:
+          - '<#9CA3AF>类型  </#9CA3AF><#F3F4F6>{pet_type}</#F3F4F6>'
+          - '<#9CA3AF>昵称  </#9CA3AF><#F3F4F6>{pet_nickname}</#F3F4F6>'
           - '<#9CA3AF>外观  </#9CA3AF><#FFD166>{pet_skin}</#FFD166>'
         flags: ALL
       - id: badge_offline
         material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#9CA3AF>○ 未出战</#9CA3AF>'
+        name: '<#9CA3AF>○ {pet_name} · 未出战</#9CA3AF>'
         lore:
-          - '<#6B7280>宠物当前已收回</#6B7280>'
+          - '<#9CA3AF>类型  </#9CA3AF><#F3F4F6>{pet_type}</#F3F4F6>'
+          - '<#6B7280>该伙伴当前不在场</#6B7280>'
         flags: ALL
 
   act_carry:
     states:
+      - id: carry_inactive
+        condition:
+          mcpets: pet_inactive
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>顶在头上</#6B7280>'
+        lore:
+          - '<#6B7280>宠物当前未出战</#6B7280>'
+        flags: ALL
       - id: carry_put_down
         condition:
           mcpets: is_carried
@@ -101,6 +107,14 @@ icons:
 
   act_mount:
     states:
+      - id: mount_inactive
+        condition:
+          mcpets: pet_inactive
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>骑乘出行</#6B7280>'
+        lore:
+          - '<#6B7280>宠物当前未出战</#6B7280>'
+        flags: ALL
       - id: mount_dismount
         condition:
           mcpets: is_riding
@@ -126,6 +140,14 @@ icons:
 
   act_inv:
     states:
+      - id: inv_inactive
+        condition:
+          mcpets: pet_inactive
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>宠物背包</#6B7280>'
+        lore:
+          - '<#6B7280>宠物当前未出战</#6B7280>'
+        flags: ALL
       - id: inv_ready
         condition:
           mcpets: has_inventory
@@ -144,6 +166,14 @@ icons:
 
   act_stick:
     states:
+      - id: stick_inactive
+        condition:
+          mcpets: pet_inactive
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>互动道具</#6B7280>'
+        lore:
+          - '<#6B7280>宠物当前未出战</#6B7280>'
+        flags: ALL
       - id: stick_ready
         condition:
           mcpets: has_signal_stick
@@ -174,11 +204,19 @@ icons:
         material: 'ce:pt_menu:mcpets/ui_blank'
         name: '<#6B7280>✎ 宠物重命名</#6B7280>'
         lore:
-          - '<#6B7280>当前未开启重命名</#6B7280>'
+          - '<#6B7280>宠物当前未出战</#6B7280>'
         flags: ALL
 
   act_skins:
     states:
+      - id: skins_inactive
+        condition:
+          mcpets: pet_inactive
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: '<#6B7280>✦ 外观皮肤</#6B7280>'
+        lore:
+          - '<#6B7280>宠物当前未出战</#6B7280>'
+        flags: ALL
       - id: skins_ready
         condition:
           mcpets: has_skins
@@ -206,11 +244,20 @@ icons:
           - '<#9CA3AF>让 {pet_name} 暂时休息</#9CA3AF>'
           - '<#F87171>▶ 点击立即收回</#F87171>'
         flags: ALL
+      - id: revoke_resummon
+        condition:
+          mcpets: can_resummon
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: '<bold><#52E585>✦ 重新召唤</#52E585></bold>'
+        lore:
+          - '<#9CA3AF>再次召唤 {pet_name} 出战</#9CA3AF>'
+          - '<#52E585>▶ 点击立即召唤</#52E585>'
+        flags: ALL
       - id: revoke_inactive
         material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<#6B7280>✕ 已收回</#6B7280>'
+        name: '<#6B7280>✕ 宠物当前未出战</#6B7280>'
         lore:
-          - '<#6B7280>宠物当前未出战</#6B7280>'
+          - '<#6B7280>该宠物已收回或离开</#6B7280>'
         flags: ALL
 
   back:
@@ -218,55 +265,6 @@ icons:
     name: '<#F8FAFC>◀ 返回列表</#F8FAFC>'
     lore: []
     flags: ALL
-
-  toggle_primary:
-    states:
-      - id: primary_dismount
-        condition:
-          mcpets: is_riding
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#FFA94D>⬇ 立即下骑</#FFA94D></bold>'
-        lore:
-          - '<#9CA3AF>离开当前坐骑</#9CA3AF>'
-        flags: ALL
-      - id: primary_mount
-        condition:
-          mcpets: can_mount
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#7DD3FC>✦ 立即骑乘</#7DD3FC></bold>'
-        lore:
-          - '<#9CA3AF>一键骑上 {pet_name}</#9CA3AF>'
-        flags: ALL
-      - id: primary_uncarry
-        condition:
-          mcpets: is_carried
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#FFD166>⬇ 放回地面</#FFD166></bold>'
-        lore:
-          - '<#9CA3AF>将头顶的 {pet_name} 放回地面</#9CA3AF>'
-        flags: ALL
-      - id: primary_carry
-        condition:
-          mcpets: can_carry
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#F0ABFC>▲ 顶在头上</#F0ABFC></bold>'
-        lore:
-          - '<#9CA3AF>一键把 {pet_name} 抱到头顶</#9CA3AF>'
-        flags: ALL
-      - id: primary_revoke
-        condition:
-          mcpets: pet_active
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#F87171>✕ 收回宠物</#F87171></bold>'
-        lore:
-          - '<#9CA3AF>收回当前出战的 {pet_name}</#9CA3AF>'
-        flags: ALL
-      - id: primary_summon
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#52E585>✦ 召唤宠物</#52E585></bold>'
-        lore:
-          - '<#9CA3AF>重新召唤 {pet_name}</#9CA3AF>'
-        flags: ALL
 
   close:
     material: 'ce:pt_menu:mcpets/ui_blank'

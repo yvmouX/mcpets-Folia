@@ -11,8 +11,10 @@ import cn.yvmou.ylib.menu.action.ActionResult;
 import cn.yvmou.ylib.menu.internal.MenuConfigLoader;
 import cn.yvmou.ylib.menu.yaml.YamlMenuLoader;
 import cn.yvmou.ylib.menu.yaml.YamlMenuSpec;
+import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,12 +22,14 @@ import org.junit.jupiter.api.Test;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,42 +74,213 @@ final class PetChestLayoutTest {
                 new PetsChestMenu(manager),
                 PetChestManager.PETS_CONFIG_PATH,
                 "pets",
-                Map.of("P", 28, "tab_pets", 9, "tab_mounts", 9, "tab_cats", 9, "manage_active", 5)
+                Map.ofEntries(
+                        Map.entry("info", 1),
+                        Map.entry("prev", 1),
+                        Map.entry("next", 1),
+                        Map.entry("P", 28),
+                        Map.entry("tab_pets", 9),
+                        Map.entry("tab_mounts", 9),
+                        Map.entry("tab_cats", 9),
+                        Map.entry("back_menu", 1),
+                        Map.entry("active_bar", 2),
+                        Map.entry("active_icon", 1),
+                        Map.entry("close", 1)
+                ),
+                List.of("revoke_active", "manage_active")
         );
         verifyMenu(
                 new MountsChestMenu(manager),
                 PetChestManager.MOUNTS_CONFIG_PATH,
                 "mounts",
-                Map.of("M", 28, "tab_pets", 9, "tab_mounts", 9, "tab_cats", 9, "manage_active", 5)
+                Map.ofEntries(
+                        Map.entry("info", 1),
+                        Map.entry("prev", 1),
+                        Map.entry("next", 1),
+                        Map.entry("M", 28),
+                        Map.entry("tab_pets", 9),
+                        Map.entry("tab_mounts", 9),
+                        Map.entry("tab_cats", 9),
+                        Map.entry("back_menu", 1),
+                        Map.entry("active_bar", 2),
+                        Map.entry("active_icon", 1),
+                        Map.entry("close", 1)
+                ),
+                List.of("revoke_active", "manage_active")
         );
         verifyMenu(
                 new CategoriesChestMenu(manager),
                 PetChestManager.CATEGORIES_CONFIG_PATH,
                 "categories",
-                Map.of("C", 28, "tab_pets", 9, "tab_mounts", 9, "tab_cats", 9, "manage_active", 5)
+                Map.ofEntries(
+                        Map.entry("info", 1),
+                        Map.entry("prev", 1),
+                        Map.entry("next", 1),
+                        Map.entry("C", 28),
+                        Map.entry("tab_pets", 9),
+                        Map.entry("tab_mounts", 9),
+                        Map.entry("tab_cats", 9),
+                        Map.entry("back_menu", 1),
+                        Map.entry("active_bar", 2),
+                        Map.entry("active_icon", 1),
+                        Map.entry("close", 1)
+                ),
+                List.of("revoke_active", "manage_active")
         );
         verifyMenu(
                 new PetInteractionChestMenu(manager),
                 PetChestManager.INTERACTION_CONFIG_PATH,
                 "interaction",
-                Map.of(
-                        "pet_card", 1,
-                        "act_carry", 1,
-                        "act_mount", 1,
-                        "act_inv", 1,
-                        "act_stick", 1,
-                        "act_rename", 9,
-                        "act_skins", 9,
-                        "act_revoke", 9,
-                        "toggle_primary", 5
-                )
+                Map.ofEntries(
+                        Map.entry("status_badge", 1),
+                        Map.entry("pet_card", 1),
+                        Map.entry("act_carry", 1),
+                        Map.entry("act_mount", 1),
+                        Map.entry("act_inv", 1),
+                        Map.entry("act_stick", 1),
+                        Map.entry("act_rename", 9),
+                        Map.entry("act_skins", 9),
+                        Map.entry("act_revoke", 9),
+                        Map.entry("back", 1),
+                        Map.entry("close", 1)
+                ),
+                List.of("info", "toggle_primary")
         );
         verifyMenu(
                 new PetSkinsChestMenu(manager),
                 PetChestManager.SKINS_CONFIG_PATH,
                 "skins",
-                Map.of("S", 28, "pet_card", 1, "tab_pets", 9, "tab_mounts", 9, "tab_interact", 9, "reset_skin", 5)
+                Map.ofEntries(
+                        Map.entry("pet_card", 1),
+                        Map.entry("prev", 1),
+                        Map.entry("next", 1),
+                        Map.entry("S", 28),
+                        Map.entry("cur_skin", 12),
+                        Map.entry("reset_skin", 12),
+                        Map.entry("back", 1),
+                        Map.entry("close", 1)
+                ),
+                List.of("back_interact", "tab_pets", "tab_mounts", "tab_interact")
         );
+    }
+
+    @Test
+    void listMenusShareUnifiedChromeAndHiddenPagingFallback() throws Exception {
+        final YamlConfiguration pets = loadBundledYaml(PetChestManager.PETS_CONFIG_PATH);
+        final YamlConfiguration mounts = loadBundledYaml(PetChestManager.MOUNTS_CONFIG_PATH);
+        final YamlConfiguration categories = loadBundledYaml(PetChestManager.CATEGORIES_CONFIG_PATH);
+        final YamlConfiguration skins = loadBundledYaml(PetChestManager.SKINS_CONFIG_PATH);
+
+        // 三张顶层列表页的 Row 0 与 4 行虚拟下区结构 100% 统一
+        assertEquals("`info`......`prev``next`", pets.getStringList("layout").get(0));
+        assertEquals(pets.getStringList("layout").get(0), mounts.getStringList("layout").get(0));
+        assertEquals(pets.getStringList("layout").get(0), categories.getStringList("layout").get(0));
+        assertEquals(pets.getStringList("player-layout"), mounts.getStringList("player-layout"));
+        assertEquals(pets.getStringList("player-layout"), categories.getStringList("player-layout"));
+
+        // 三张顶层列表页的 active_bar 状态文案完全一致
+        assertEquals(pets.getList("icons.active_bar.states"), mounts.getList("icons.active_bar.states"));
+        assertEquals(pets.getList("icons.active_bar.states"), categories.getList("icons.active_bar.states"));
+        assertNotNull(pets.getConfigurationSection("extra.active-summary"),
+                "chest_pets.yml must define extra.active-summary");
+
+        // 四张分页页面的 prev / next 不可翻页态均使用 ui_blank 透明隐藏而非灰圈
+        for (final YamlConfiguration yaml : List.of(pets, mounts, categories, skins)) {
+            assertHiddenPagingState(yaml, "prev");
+            assertHiddenPagingState(yaml, "next");
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void uxFixContractsVerifiedAcrossAllFiveMenus() throws Exception {
+        final YamlConfiguration pets = loadBundledYaml(PetChestManager.PETS_CONFIG_PATH);
+        final YamlConfiguration mounts = loadBundledYaml(PetChestManager.MOUNTS_CONFIG_PATH);
+        final YamlConfiguration categories = loadBundledYaml(PetChestManager.CATEGORIES_CONFIG_PATH);
+        final YamlConfiguration interaction = loadBundledYaml(PetChestManager.INTERACTION_CONFIG_PATH);
+        final YamlConfiguration skins = loadBundledYaml(PetChestManager.SKINS_CONFIG_PATH);
+
+        // 1. 明确 5 份 YAML 的返回按钮目标文案与皮肤预览弱化提示
+        assertEquals("<#F8FAFC>◀ 返回图鉴与装扮</#F8FAFC>", pets.getString("icons.back_menu.name"));
+        assertEquals("<#F8FAFC>◀ 返回图鉴与装扮</#F8FAFC>", mounts.getString("icons.back_menu.name"));
+        assertEquals("<#F8FAFC>◀ 返回图鉴与装扮</#F8FAFC>", categories.getString("icons.back_menu.name"));
+        assertEquals("<#F8FAFC>◀ 返回列表</#F8FAFC>", interaction.getString("icons.back.name"));
+        assertEquals("<#F8FAFC>◀ 返回伙伴互动</#F8FAFC>", skins.getString("icons.back.name"));
+        final List<String> curSkinLore = skins.getStringList("icons.cur_skin.lore");
+        assertFalse(curSkinLore.isEmpty());
+        assertEquals("<#6B7280>仅展示当前穿戴状态</#6B7280>", curSkinLore.get(curSkinLore.size() - 1));
+
+        // 2. 分类页头像使用 target_owner 以兼容管理员只读视角
+        assertEquals("head:{target_owner}", categories.getString("icons.info.material"));
+
+        // 3. 坐骑页右键骑乘文案与配置消息完整性
+        assertTrue(mounts.getStringList("extra.mount-card.active-lore").stream().anyMatch(s -> s.contains("右键骑乘")));
+        assertTrue(mounts.getStringList("extra.mount-card.idle-lore").stream().anyMatch(s -> s.contains("右键召唤并骑乘")));
+        assertNotNull(pets.getString("extra.messages.skin-already-active"));
+        assertNotNull(pets.getString("extra.messages.op-pet-revoked"));
+
+        // 4. 互动页 pet_card 微光、五枚按钮 pet_inactive 优先态及 act_revoke 三态
+        assertTrue(interaction.getBoolean("extra.pet-card.active-glow"));
+        for (final String sym : List.of("act_carry", "act_mount", "act_inv", "act_stick", "act_skins")) {
+            final List<?> states = interaction.getList("icons." + sym + ".states");
+            assertNotNull(states, "Missing states for " + sym);
+            final Map<String, Object> first = (Map<String, Object>) states.get(0);
+            final Map<String, Object> cond = (Map<String, Object>) first.get("condition");
+            assertNotNull(cond, sym + " first state must guard pet_inactive");
+            assertEquals("pet_inactive", cond.get("mcpets"), sym + " first state must check pet_inactive");
+            final List<String> lore = (List<String>) first.get("lore");
+            assertTrue(lore != null && lore.stream().anyMatch(s -> s.contains("宠物当前未出战")),
+                    sym + " pet_inactive state must display 宠物当前未出战");
+        }
+        final List<?> revokeStates = interaction.getList("icons.act_revoke.states");
+        assertNotNull(revokeStates);
+        assertEquals(3, revokeStates.size(), "act_revoke must have active, owner-resummon, and non-owner-inactive states");
+    }
+
+    @Test
+    void bedrockPlayersFallBackCleanlyBeforeOpeningChestMenus() {
+        final Player bedrockDummy = fakePlayer(new UUID(0L, 987654321L));
+        final Player javaDummy = fakePlayer(UUID.randomUUID());
+
+        assertTrue(DialogSupport.isBedrockPlayer(bedrockDummy), "Zero-MSB UUID must be detected as Bedrock");
+        assertTrue(PetTitleDecorator.isBedrock(bedrockDummy), "PetTitleDecorator must treat Bedrock player as Bedrock");
+        assertFalse(DialogSupport.isBedrockPlayer(javaDummy), "Standard Java UUID must not be detected as Bedrock");
+
+        final PetChestManager manager = new PetChestManager(null);
+        assertTrue(manager.isBedrock(bedrockDummy));
+        assertFalse(manager.openPets(bedrockDummy, bedrockDummy, null, 0), "Bedrock openPets must return false for fallback");
+        assertFalse(manager.openMounts(bedrockDummy, bedrockDummy, 0), "Bedrock openMounts must return false for fallback");
+        assertFalse(manager.openCategories(bedrockDummy, null, 0), "Bedrock openCategories must return false for fallback");
+    }
+
+    private static Player fakePlayer(final UUID uuid) {
+        return (Player) Proxy.newProxyInstance(
+                Player.class.getClassLoader(),
+                new Class<?>[]{Player.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getUniqueId" -> uuid;
+                    case "isOnline" -> true;
+                    case "getName" -> "TestPlayer";
+                    case "hashCode" -> uuid.hashCode();
+                    case "equals" -> proxy == args[0];
+                    case "toString" -> "FakePlayer(" + uuid + ")";
+                    default -> null;
+                }
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void assertHiddenPagingState(final YamlConfiguration yaml, final String sym) {
+        final List<?> states = yaml.getList("icons." + sym + ".states");
+        assertNotNull(states, yaml.getString("id") + " missing states for " + sym);
+        assertEquals(2, states.size(), yaml.getString("id") + " " + sym + " should have enabled + hidden states");
+        final Map<String, Object> hidden = (Map<String, Object>) states.get(1);
+        assertEquals("ce:pt_menu:mcpets/ui_blank", hidden.get("material"),
+                yaml.getString("id") + " " + sym + " hidden state must use ui_blank");
+        assertEquals(" ", hidden.get("name"),
+                yaml.getString("id") + " " + sym + " hidden state name must be single space");
+        assertEquals(Boolean.TRUE, hidden.get("hide-tooltip"),
+                yaml.getString("id") + " " + sym + " hidden state must set hide-tooltip: true");
     }
 
     @Test
@@ -143,7 +318,8 @@ final class PetChestLayoutTest {
     private void verifyMenu(final MenuTemplate template,
                             final String resourcePath,
                             final String overlaySlug,
-                            final Map<String, Integer> expectedSlotCounts) throws Exception {
+                            final Map<String, Integer> expectedSlotCounts,
+                            final List<String> forbiddenIcons) throws Exception {
         capturedWarnings.clear();
 
         // 1. 校验 Java 模板独立构建
@@ -160,6 +336,13 @@ final class PetChestLayoutTest {
         assertEquals(2, yaml.getInt("version"), resourcePath + " version must be 2");
         assertEquals(template.menuId(), yaml.getString("id"), resourcePath + " id mismatch");
         assertTrue(yaml.getBoolean("hide-player-inventory"), resourcePath + " hide-player-inventory must be true");
+
+        final ConfigurationSection iconsSection = yaml.getConfigurationSection("icons");
+        assertNotNull(iconsSection, resourcePath + " missing icons section");
+        for (final String forbidden : forbiddenIcons) {
+            assertFalse(iconsSection.contains(forbidden),
+                    resourcePath + " must not declare removed icon '" + forbidden + "'");
+        }
 
         final List<String> topRows = yaml.getStringList("layout");
         final List<String> bottomRows = yaml.getStringList("player-layout");

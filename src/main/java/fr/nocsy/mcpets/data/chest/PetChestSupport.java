@@ -5,6 +5,7 @@ import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.CategoryType;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
+import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -128,12 +129,19 @@ public final class PetChestSupport {
         }
     }
 
+    private static boolean isBedrockViewer(@NotNull final Player viewer, @Nullable final PetChestBridge current) {
+        if (DialogSupport.isBedrockPlayer(viewer)) {
+            return true;
+        }
+        return current != null && current.isBedrock(viewer);
+    }
+
     public static boolean openPets(@NotNull final Player viewer,
                                    @NotNull final Player targetOwner,
                                    @Nullable final Category filterCategory,
                                    final int page) {
         final PetChestBridge current = bridge;
-        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled()) {
+        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled() || isBedrockViewer(viewer, current)) {
             return false;
         }
         try {
@@ -148,7 +156,7 @@ public final class PetChestSupport {
                                      @NotNull final Player targetOwner,
                                      final int page) {
         final PetChestBridge current = bridge;
-        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled()) {
+        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled() || isBedrockViewer(viewer, current)) {
             return false;
         }
         try {
@@ -163,7 +171,7 @@ public final class PetChestSupport {
                                          @Nullable final CategoryType filterType,
                                          final int page) {
         final PetChestBridge current = bridge;
-        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled()) {
+        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled() || isBedrockViewer(viewer, current)) {
             return false;
         }
         try {
@@ -179,7 +187,7 @@ public final class PetChestSupport {
                                           final boolean isMount,
                                           final boolean commandMode) {
         final PetChestBridge current = bridge;
-        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled()) {
+        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled() || isBedrockViewer(viewer, current)) {
             return false;
         }
         try {
@@ -194,7 +202,7 @@ public final class PetChestSupport {
                                     @NotNull final Pet pet,
                                     final int page) {
         final PetChestBridge current = bridge;
-        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled()) {
+        if (current == null || !GlobalConfig.getInstance().isChestMenuEnabled() || isBedrockViewer(viewer, current)) {
             return false;
         }
         try {

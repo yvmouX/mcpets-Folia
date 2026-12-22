@@ -1,6 +1,9 @@
 # ==============================================================================
 # MCPets · 我的坐骑箱子界面（10 行全屏 · YLib Menu v2 配置驱动）
 # ==============================================================================
+# 支持 /mcpets reload 热重载；Java 端自动渲染 4 切片 2× HD 底板，
+# 基岩端因不支持 10 行虚拟下背包，自动平滑回退至经典箱子菜单。
+# ==============================================================================
 
 version: 2
 id: 'mcpets:mounts'
@@ -13,21 +16,21 @@ options:
   interaction: READ_ONLY
   click-cooldown-ms: 250
 
-# 6 行上区：Row 0 摘要与翻页/收回 + Rows 1..4 28 格坐骑列表 + Row 5 留白
+# 6 行上区：Row 0 头像与按需翻页 + Rows 1..4 28 格坐骑列表 + Row 5 留白
 layout:
-  - '`info`.....`prev``next``revoke_active`'
+  - '`info`......`prev``next`'
   - '.MMMMMMM.'
   - '.MMMMMMM.'
   - '.MMMMMMM.'
   - '.MMMMMMM.'
   - '.........'
 
-# 4 行虚拟下区：Rows 6..8 三大页签 3×3 热区 + Row 9 返回 / 快捷管理 / 关闭
+# 4 行虚拟下区：Rows 6..8 三大页签 3×3 热区 + Row 9 返回 / 当前出战状态牌 / 关闭
 player-layout:
   - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
   - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
   - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
-  - '`back_menu`.`manage_active``manage_active``manage_active``manage_active``manage_active`.`close`'
+  - '`back_menu`..`active_bar``active_icon``active_bar`..`close`'
 
 extra:
   ui-overlay:
@@ -46,10 +49,11 @@ extra:
     active-lore:
       - ''
       - '<#52E585>✦ 坐骑出战中</#52E585>'
-      - '<#9CA3AF>左键互动  </#9CA3AF><#6B7280>|</#6B7280>  <#9CA3AF>Shift+左键收回</#9CA3AF>'
+      - '<#9CA3AF>左键互动  </#9CA3AF><#6B7280>|</#6B7280>  <#7DD3FC>右键骑乘</#7DD3FC>'
+      - '<#9CA3AF>Shift+左键收回</#9CA3AF>'
     idle-lore:
       - ''
-      - '<#7DD3FC>▶ 左键召唤  </#7DD3FC><#6B7280>|</#6B7280>  <#9CA3AF>右键召唤并互动</#9CA3AF>'
+      - '<#7DD3FC>▶ 左键召唤  </#7DD3FC><#6B7280>|</#6B7280>  <#9CA3AF>右键召唤并骑乘</#9CA3AF>'
     readonly-lore:
       - ''
       - '<#9CA3AF>仅浏览模式</#9CA3AF>'
@@ -66,7 +70,7 @@ icons:
     name: '<bold><#7DD3FC>✦ {target_owner} 的坐骑</#7DD3FC></bold>'
     lore:
       - '<#9CA3AF>已解锁  </#9CA3AF><#F3F4F6>{mounts_count} 只</#F3F4F6> <#6B7280>· 第 {page}/{pages} 页</#6B7280>'
-      - '<#9CA3AF>当前出战  </#9CA3AF><#52E585>{active_mount_name}</#52E585>'
+      - '<#9CA3AF>当前出战  </#9CA3AF><#52E585>{active_summary_name}</#52E585>'
     flags: ALL
 
   prev:
@@ -79,11 +83,11 @@ icons:
         lore:
           - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
         flags: ALL
-      - id: prev_disabled
-        material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#6B7280>◀ 上一页</#6B7280>'
-        lore:
-          - '<#6B7280>已是第一页</#6B7280>'
+      - id: prev_hidden
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: ' '
+        lore: []
+        hide-tooltip: true
         flags: ALL
 
   next:
@@ -96,29 +100,11 @@ icons:
         lore:
           - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
         flags: ALL
-      - id: next_disabled
-        material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#6B7280>下一页 ▶</#6B7280>'
-        lore:
-          - '<#6B7280>已是最后一页</#6B7280>'
-        flags: ALL
-
-  revoke_active:
-    states:
-      - id: revoke_ready
-        condition:
-          mcpets: has_active_pet
-        material: 'ce:pt_menu:mcpets/ui_btn_revoke'
-        name: '<#F87171>✕ 收回出战宠物</#F87171>'
-        lore:
-          - '<#9CA3AF>当前出战  </#9CA3AF><#F3F4F6>{active_count} 只</#F3F4F6>'
-          - '<#F87171>▶ 点击全部收回</#F87171>'
-        flags: ALL
-      - id: revoke_none
-        material: 'ce:pt_menu:mcpets/ui_act_disabled'
-        name: '<#6B7280>✕ 暂无出战坐骑</#6B7280>'
-        lore:
-          - '<#6B7280>召唤坐骑后可一键收回</#6B7280>'
+      - id: next_hidden
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: ' '
+        lore: []
+        hide-tooltip: true
         flags: ALL
 
   tab_pets:
@@ -146,43 +132,27 @@ icons:
 
   back_menu:
     material: 'ce:pt_menu:mcpets/ui_btn_back'
-    name: '<#F8FAFC>◀ 返回上级菜单</#F8FAFC>'
+    name: '<#F8FAFC>◀ 返回图鉴与装扮</#F8FAFC>'
     lore: []
     flags: ALL
     actions:
       - 'mcpets_back_menu'
 
-  manage_active:
+  active_bar:
     states:
-      - id: manage_active_mount
-        condition:
-          mcpets: has_active_mount
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#52E585>✦ 管理出战坐骑 · {active_mount_name}</#52E585></bold>'
-        lore:
-          - '<#9CA3AF>▶ 点击打开坐骑互动面板</#9CA3AF>'
-        flags: ALL
-      - id: quick_summon_mount
-        condition:
-          mcpets: has_any_mount
-        material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#7DD3FC>✦ 快速召唤坐骑</#7DD3FC></bold>'
-        lore:
-          - '<#9CA3AF>▶ 点击召唤第一只已解锁坐骑</#9CA3AF>'
-        flags: ALL
-      - id: manage_fallback_pet
+      - id: active_present
         condition:
           mcpets: has_active_pet
         material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<bold><#52E585>✦ 管理出战宠物 · {active_pet_name}</#52E585></bold>'
+        name: '<bold><#52E585>当前出战 · {active_summary_name}</#52E585></bold>'
         lore:
-          - '<#9CA3AF>▶ 点击打开宠物互动面板</#9CA3AF>'
+          - '<#FFD166>左键 <#9CA3AF>互动  <#6B7280>|  <#F87171>右键 <#9CA3AF>收回'
         flags: ALL
-      - id: manage_empty
+      - id: active_empty
         material: 'ce:pt_menu:mcpets/ui_blank'
-        name: '<#9CA3AF>暂无可管理坐骑</#9CA3AF>'
+        name: '<#9CA3AF>当前无出战伙伴</#9CA3AF>'
         lore:
-          - '<#6B7280>获得坐骑后可在此快速召唤与骑乘</#6B7280>'
+          - '<#6B7280>点击上方列表即可召唤</#6B7280>'
         flags: ALL
 
   close:

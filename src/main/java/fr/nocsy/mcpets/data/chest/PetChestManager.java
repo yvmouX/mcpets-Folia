@@ -4,7 +4,6 @@ import cn.yvmou.ylib.hook.CraftEngineFacade;
 import cn.yvmou.ylib.hook.PlaceholderService;
 import cn.yvmou.ylib.menu.Items;
 import cn.yvmou.ylib.menu.MenuContext;
-import cn.yvmou.ylib.menu.MenuDefinition;
 import cn.yvmou.ylib.menu.MenuView;
 import cn.yvmou.ylib.menu.Menus;
 import cn.yvmou.ylib.menu.action.ActionResult;
@@ -13,6 +12,7 @@ import fr.nocsy.mcpets.PPermission;
 import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.CategoryType;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.PetDespawnReason;
 import fr.nocsy.mcpets.data.PetSkin;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
@@ -47,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 基于 YLib 2.0 Menu v2 的 MCPets 配置驱动箱子菜单管理器。
  *
- * <p>托管 5 套 10 行全屏箱子菜单：
+ * <p>托管 5 套精简统一的 10 行全屏箱子菜单：
  * <ul>
  *   <li>{@code mcpets:pets} ({@code gui/chest_pets.yml})</li>
  *   <li>{@code mcpets:mounts} ({@code gui/chest_mounts.yml})</li>
@@ -149,7 +149,7 @@ public final class PetChestManager implements PetChestBridge {
             return ctx -> evaluateCondition(ctx, check);
         });
 
-        // 注册 MCPets 动作工厂（配置化返回命令、快捷切换与交互动作）
+        // 注册 MCPets 动作工厂（配置化返回命令与跨页跳转）
         Menus.registerAction(plugin, "mcpets_back_menu", (p, raw) -> {
             final Object val = raw.containsKey("mcpets_back_menu") ? raw.get("mcpets_back_menu") : raw.get("value");
             final String explicitCmd = val == null ? "" : String.valueOf(val).trim();
@@ -163,29 +163,17 @@ public final class PetChestManager implements PetChestBridge {
         });
         Menus.registerAction(plugin, "mcpets_open_pets", (p, raw) -> ctx -> {
             playClickSound(ctx.viewer());
-            openPets(ctx.viewer(), ctx.viewer(), null, 0);
+            openPets(ctx.viewer(), resolveTargetOwner(ctx.viewer()), null, 0);
             return ActionResult.CONTINUE;
         });
         Menus.registerAction(plugin, "mcpets_open_mounts", (p, raw) -> ctx -> {
             playClickSound(ctx.viewer());
-            openMounts(ctx.viewer(), ctx.viewer(), 0);
+            openMounts(ctx.viewer(), resolveTargetOwner(ctx.viewer()), 0);
             return ActionResult.CONTINUE;
         });
         Menus.registerAction(plugin, "mcpets_open_categories", (p, raw) -> ctx -> {
             playClickSound(ctx.viewer());
-            openCategories(ctx.viewer(), null, 0);
-            return ActionResult.CONTINUE;
-        });
-        Menus.registerAction(plugin, "mcpets_manage_active", (p, raw) -> ctx -> {
-            handleManageActive(ctx.viewer(), false);
-            return ActionResult.CONTINUE;
-        });
-        Menus.registerAction(plugin, "mcpets_revoke_active", (p, raw) -> ctx -> {
-            handleRevokeAllActive(ctx.viewer(), ctx.menuContext());
-            return ActionResult.CONTINUE;
-        });
-        Menus.registerAction(plugin, "mcpets_toggle_primary", (p, raw) -> ctx -> {
-            handleTogglePrimary(ctx.viewer(), ctx.menuContext());
+            openCategoriesForOwner(ctx.viewer(), resolveTargetOwner(ctx.viewer()), null, 0);
             return ActionResult.CONTINUE;
         });
         Menus.registerAction(plugin, "mcpets_reset_skin", (p, raw) -> ctx -> {
@@ -250,6 +238,11 @@ public final class PetChestManager implements PetChestBridge {
         }
     }
 
+    @Override
+    public boolean isBedrock(@NotNull final Player viewer) {
+        return PetTitleDecorator.isBedrock(viewer);
+    }
+
     // ==================== Public Menu Open Entrypoints ====================
 
     @Override
@@ -257,7 +250,7 @@ public final class PetChestManager implements PetChestBridge {
                             @NotNull final Player targetOwner,
                             @Nullable final Category filterCategory,
                             final int page) {
-        if (!viewer.isOnline()) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
             return false;
         }
         PlayerData.get(targetOwner.getUniqueId());
@@ -266,6 +259,7 @@ public final class PetChestManager implements PetChestBridge {
         st.targetOwnerName = targetOwner.getName();
         st.filterCategoryId = filterCategory == null ? null : filterCategory.getId();
         st.returnPage = ReturnPage.PETS;
+        st.preferMountSummary = false;
 
         final int safePage = Math.max(0, page);
         FoliaScheduler.runEntity(viewer, () -> {
@@ -280,7 +274,7 @@ public final class PetChestManager implements PetChestBridge {
     public boolean openMounts(@NotNull final Player viewer,
                               @NotNull final Player targetOwner,
                               final int page) {
-        if (!viewer.isOnline()) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
             return false;
         }
         PlayerData.get(targetOwner.getUniqueId());
@@ -289,6 +283,7 @@ public final class PetChestManager implements PetChestBridge {
         st.targetOwnerName = targetOwner.getName();
         st.filterCategoryId = null;
         st.returnPage = ReturnPage.MOUNTS;
+        st.preferMountSummary = true;
 
         final int safePage = Math.max(0, page);
         FoliaScheduler.runEntity(viewer, () -> {
@@ -303,14 +298,22 @@ public final class PetChestManager implements PetChestBridge {
     public boolean openCategories(@NotNull final Player viewer,
                                   @Nullable final CategoryType filterType,
                                   final int page) {
-        if (!viewer.isOnline()) {
+        return openCategoriesForOwner(viewer, viewer, filterType, page);
+    }
+
+    boolean openCategoriesForOwner(@NotNull final Player viewer,
+                                   @NotNull final Player targetOwner,
+                                   @Nullable final CategoryType filterType,
+                                   final int page) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
             return false;
         }
         final PlayerUiState st = stateFor(viewer);
-        st.targetOwnerUuid = viewer.getUniqueId();
-        st.targetOwnerName = viewer.getName();
+        st.targetOwnerUuid = targetOwner.getUniqueId();
+        st.targetOwnerName = targetOwner.getName();
         st.categoryFilterType = filterType;
         st.returnPage = ReturnPage.CATEGORIES;
+        st.preferMountSummary = false;
 
         final int safePage = Math.max(0, page);
         FoliaScheduler.runEntity(viewer, () -> {
@@ -321,12 +324,55 @@ public final class PetChestManager implements PetChestBridge {
         return true;
     }
 
+    /**
+     * 外部入口（世界右键宠物实体、/mcpets menu、旧版 PetInteractionMenu / MountInteractionMenu）：
+     * 强制重置列表筛选与返回路径，避免串用上一次浏览的分类筛选或管理员视角状态。
+     */
     @Override
     public boolean openInteraction(@NotNull final Player viewer,
                                    @NotNull final Pet pet,
                                    final boolean isMount,
                                    final boolean commandMode) {
-        if (!viewer.isOnline() || !pet.isStillHere() || pet.getTamingProgress() < 1) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
+            return false;
+        }
+        if (!pet.isStillHere() || pet.getTamingProgress() < 1) {
+            return false;
+        }
+        final PlayerUiState st = stateFor(viewer);
+        st.filterCategoryId = null;
+        st.targetOwnerUuid = viewer.getUniqueId();
+        st.targetOwnerName = viewer.getName();
+        st.returnPage = (isMount || pet.isMount()) ? ReturnPage.MOUNTS : ReturnPage.PETS;
+        return openInteractionInternal(viewer, pet, isMount, commandMode, false);
+    }
+
+    /**
+     * 箱子菜单内部跳转入口（列表卡片点击 / 底栏当前出战状态牌点击）：
+     * 保留调用方来源页、分类筛选与目标玩家上下文。
+     */
+    boolean openInteractionFromMenu(@NotNull final Player viewer,
+                                    @NotNull final Pet pet,
+                                    final boolean isMount,
+                                    final boolean commandMode,
+                                    @NotNull final ReturnPage returnPage) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
+            return false;
+        }
+        final PlayerUiState st = stateFor(viewer);
+        st.returnPage = returnPage;
+        return openInteractionInternal(viewer, pet, isMount, commandMode, false);
+    }
+
+    private boolean openInteractionInternal(@NotNull final Player viewer,
+                                            @NotNull final Pet pet,
+                                            final boolean isMount,
+                                            final boolean commandMode,
+                                            final boolean allowRespawning) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer)) {
+            return false;
+        }
+        if (!allowRespawning && (!pet.isStillHere() || pet.getTamingProgress() < 1)) {
             return false;
         }
         if (pet.getOwner() != null && pet.getOwner().equals(viewer.getUniqueId())) {
@@ -356,7 +402,7 @@ public final class PetChestManager implements PetChestBridge {
     public boolean openSkins(@NotNull final Player viewer,
                              @NotNull final Pet pet,
                              final int page) {
-        if (!viewer.isOnline() || !pet.isStillHere()) {
+        if (!viewer.isOnline() || PetTitleDecorator.isBedrock(viewer) || !pet.isStillHere()) {
             return false;
         }
         final PlayerUiState st = stateFor(viewer);
@@ -374,14 +420,6 @@ public final class PetChestManager implements PetChestBridge {
     }
 
     // ==================== Data Queries & Rendering ====================
-
-    Plugin plugin() {
-        return plugin;
-    }
-
-    PetChestCardSpec cardSpec() {
-        return cardSpec;
-    }
 
     PlayerUiState stateFor(@NotNull final Player viewer) {
         return states.computeIfAbsent(viewer.getUniqueId(), id -> {
@@ -449,6 +487,7 @@ public final class PetChestManager implements PetChestBridge {
     }
 
     List<CategoryEntry> queryCategories(@NotNull final Player viewer) {
+        final Player owner = resolveTargetOwner(viewer);
         final PlayerUiState st = stateFor(viewer);
         final List<Category> all = st.categoryFilterType == null
                 ? Category.getCategories()
@@ -457,7 +496,7 @@ public final class PetChestManager implements PetChestBridge {
         for (final Category cat : all) {
             int owned = 0;
             for (final Pet pet : cat.getPets()) {
-                if (pet.has(viewer)) {
+                if (pet.has(owner)) {
                     owned++;
                 }
             }
@@ -468,17 +507,50 @@ public final class PetChestManager implements PetChestBridge {
         return ownedList;
     }
 
+    /**
+     * 解析列表页底栏「当前出战」状态牌所对应的伙伴：
+     * 始终查询当前视角目标玩家（{@link #resolveTargetOwner(Player)}），
+     * 坐骑页优先取当前出战坐骑，否则回退至任意出战伙伴；
+     * 宠物页/分类页优先取当前出战宠物，否则回退至任意出战伙伴。
+     */
+    @Nullable Pet resolveActiveSummaryPet(@NotNull final Player viewer, final boolean preferMount) {
+        final List<Pet> active = activePetsOf(resolveTargetOwner(viewer));
+        if (active.isEmpty()) {
+            return null;
+        }
+        if (preferMount) {
+            for (final Pet pet : active) {
+                if (pet.isMount() || pet.isMountable()) {
+                    return pet;
+                }
+            }
+        } else {
+            for (final Pet pet : active) {
+                if (!pet.isMount()) {
+                    return pet;
+                }
+            }
+        }
+        return active.getFirst();
+    }
+
     @Nullable Pet resolveSelectedPet(@NotNull final Player viewer) {
         final PlayerUiState st = stateFor(viewer);
         if (st.selectedPet != null && st.selectedPet.isStillHere()) {
             return st.selectedPet;
         }
         if (st.selectedPetId != null) {
-            for (final Pet active : Pet.getActivePetsForOwner(viewer.getUniqueId())) {
-                if (active.isStillHere() && active.getId().equals(st.selectedPetId)) {
-                    st.selectedPet = active;
-                    return active;
-                }
+            final UUID lookupOwner = (st.selectedPet != null && st.selectedPet.getOwner() != null)
+                    ? st.selectedPet.getOwner()
+                    : viewer.getUniqueId();
+            final Pet rebound = findActivePetByOwnerAndId(lookupOwner, st.selectedPetId);
+            if (rebound != null) {
+                st.selectedPet = rebound;
+                return rebound;
+            }
+            // 显式选中的宠物已被收回或处于换肤重生窗口时保留该对象，避免串台到其他出战伙伴
+            if (st.selectedPet != null) {
+                return st.selectedPet;
             }
         }
         final Pet last = Pet.getFromLastInteractedWith(viewer);
@@ -530,6 +602,22 @@ public final class PetChestManager implements PetChestBridge {
             map.putIfAbsent(active.getId(), active);
         }
         return map;
+    }
+
+    private static @Nullable Pet findActivePetByOwnerAndId(@Nullable final UUID ownerId, @NotNull final String petId) {
+        if (ownerId == null) {
+            return null;
+        }
+        for (final Pet active : Pet.getActivePetsForOwner(ownerId)) {
+            if (active != null && active.isStillHere() && petId.equals(active.getId())) {
+                return active;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPetOwner(@NotNull final Player viewer, @Nullable final Pet pet) {
+        return pet != null && pet.getOwner() != null && pet.getOwner().equals(viewer.getUniqueId());
     }
 
     ItemStack resolveCeIcon(@Nullable final Player viewer, @Nullable final String ceId) {
@@ -595,6 +683,57 @@ public final class PetChestManager implements PetChestBridge {
             base.setItemMeta(meta);
         }
         return Items.markUiItem(base);
+    }
+
+    /**
+     * 渲染列表页 Row 9 Col 4 的「当前出战」状态图标（{@code active_icon}）：
+     * 有出战伙伴时展示其真实图标（附微光），无出战伙伴时展示 {@code ui_empty_list}。
+     */
+    ItemStack buildActiveSummaryIcon(@NotNull final Player viewer, final boolean preferMount) {
+        final Pet active = resolveActiveSummaryPet(viewer, preferMount);
+        final PetChestCardSpec spec = this.cardSpec;
+        final PetChestCardSpec.ActiveSummarySpec summarySpec = spec == null
+                ? PetChestCardSpec.ActiveSummarySpec.DEFAULT
+                : spec.activeSummary();
+        final Map<String, String> vars = buildVariables(viewer, preferMount);
+
+        final ItemStack stack;
+        final String nameTpl;
+        final List<String> loreTpls;
+        final boolean glow;
+
+        if (active != null && active.isStillHere()) {
+            final ItemStack raw = active.getIcon();
+            stack = (raw != null && !raw.getType().isAir())
+                    ? raw.clone()
+                    : new ItemStack(Material.PAPER);
+            nameTpl = summarySpec.activeName();
+            loreTpls = summarySpec.activeLore();
+            glow = summarySpec.activeGlow();
+        } else {
+            stack = resolveCeIcon(viewer, "pt_menu:mcpets/ui_empty_list");
+            nameTpl = summarySpec.emptyName();
+            loreTpls = summarySpec.emptyLore();
+            glow = false;
+        }
+
+        final ItemMeta meta = stack.getItemMeta();
+        if (meta != null) {
+            meta.displayName(PetChestCardSpec.parseRich(PetChestCardSpec.replaceVars(nameTpl, vars)));
+            final List<Component> lore = new ArrayList<>(loreTpls.size());
+            for (final String line : loreTpls) {
+                lore.add(line.isEmpty()
+                        ? Component.empty()
+                        : PetChestCardSpec.parseRich(PetChestCardSpec.replaceVars(line, vars)));
+            }
+            meta.lore(lore);
+            if (glow) {
+                meta.setEnchantmentGlintOverride(Boolean.TRUE);
+            }
+            meta.addItemFlags(ItemFlag.values());
+            stack.setItemMeta(meta);
+        }
+        return Items.markUiItem(stack);
     }
 
     ItemStack renderPetListEntry(@NotNull final Player viewer,
@@ -732,6 +871,9 @@ public final class PetChestManager implements PetChestBridge {
                         : PetChestCardSpec.parseRich(PetChestCardSpec.replaceVars(line, vars)));
             }
             meta.lore(lore);
+            if (pet.isStillHere() && fmt.activeGlow()) {
+                meta.setEnchantmentGlintOverride(Boolean.TRUE);
+            }
             meta.addItemFlags(ItemFlag.values());
             stack.setItemMeta(meta);
         }
@@ -747,24 +889,44 @@ public final class PetChestManager implements PetChestBridge {
         if (!isViewingSelf(viewer)) {
             return;
         }
+        final boolean isShift = ctx.clickType() != null && ctx.clickType().shift();
+        final boolean isRight = ctx.clickType() != null && ctx.clickType().isRight();
         final Pet active = indexActivePets(viewer).get(clickedPet.getId());
+
         if (active != null && active.isStillHere()) {
-            if (ctx.clickType() != null && ctx.clickType().shift()) {
+            if (isShift) {
                 PetInteractionMenuListener.revoke(viewer, active);
                 playClickSound(viewer);
                 refreshCurrentView(viewer, fromMounts ? MENU_ID_MOUNTS : MENU_ID_PETS);
                 return;
             }
+            // 坐骑页已出战坐骑：右键直接关闭菜单并上骑
+            if (fromMounts && isRight) {
+                closeMenu(viewer, ctx);
+                if (!GlobalConfig.getInstance().isMountable() || !active.isMountable()) {
+                    Language.NOT_MOUNTABLE.sendMessage(viewer);
+                    playDenySound(viewer);
+                } else if (active.hasMount(viewer)) {
+                    playClickSound(viewer);
+                } else {
+                    PetInteractionMenuListener.mount(viewer, active);
+                    playActionSound(viewer);
+                }
+                return;
+            }
             if (active.getTamingProgress() >= 1) {
                 playClickSound(viewer);
-                final PlayerUiState st = stateFor(viewer);
-                st.returnPage = fromMounts ? ReturnPage.MOUNTS : ReturnPage.PETS;
-                openInteraction(viewer, active, fromMounts || active.isMount(), false);
+                openInteractionFromMenu(
+                        viewer,
+                        active,
+                        fromMounts || active.isMount(),
+                        false,
+                        fromMounts ? ReturnPage.MOUNTS : ReturnPage.PETS
+                );
                 return;
             }
         }
 
-        final boolean openAfterSpawn = ctx.clickType() != null && ctx.clickType().isRight();
         closeMenu(viewer, ctx);
         final Pet template = Pet.getFromId(clickedPet.getId());
         if (template == null) {
@@ -774,90 +936,66 @@ public final class PetChestManager implements PetChestBridge {
         template.spawnWithMessage(viewer);
         playActionSound(viewer);
 
-        if (openAfterSpawn) {
+        if (isRight) {
             final String spawnedId = clickedPet.getId();
             FoliaScheduler.runEntityLater(viewer, () -> {
                 if (!viewer.isOnline()) {
                     return;
                 }
                 final Pet spawned = indexActivePets(viewer).get(spawnedId);
-                if (spawned != null && spawned.isStillHere() && spawned.getTamingProgress() >= 1) {
-                    final PlayerUiState st = stateFor(viewer);
-                    st.returnPage = fromMounts ? ReturnPage.MOUNTS : ReturnPage.PETS;
-                    openInteraction(viewer, spawned, fromMounts || spawned.isMount(), false);
+                if (spawned == null || !spawned.isStillHere()) {
+                    return;
+                }
+                if (fromMounts) {
+                    if (GlobalConfig.getInstance().isMountable() && spawned.isMountable()) {
+                        PetInteractionMenuListener.mount(viewer, spawned);
+                    }
+                } else if (spawned.getTamingProgress() >= 1) {
+                    openInteractionFromMenu(viewer, spawned, spawned.isMount(), false, ReturnPage.PETS);
                 }
             }, 3L);
         }
     }
 
-    void handleRevokeAllActive(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
-        final List<Pet> active = activePetsOf(viewer);
-        if (active.isEmpty()) {
-            playDenySound(viewer);
-            sendConfiguredMessage(viewer, "no-active-to-revoke", "");
+    /**
+     * 三张列表页底栏「当前出战」状态牌（{@code active_bar} 与 {@code active_icon}）统一点击逻辑：
+     * 管理员只读视角静默拦截；无出战伙伴时静默无操作；有出战伙伴时左键打开互动页、右键收回并原地刷新。
+     */
+    void handleActiveBarClick(@NotNull final MenuContext ctx,
+                              final boolean preferMount,
+                              @NotNull final String menuId) {
+        final Player viewer = ctx.viewer();
+        if (!isViewingSelf(viewer)) {
             return;
         }
-        int count = 0;
-        for (final Pet pet : new ArrayList<>(active)) {
-            if (pet.isStillHere()) {
-                pet.despawn(fr.nocsy.mcpets.data.PetDespawnReason.REVOKE);
-                count++;
-            }
+        final Pet active = resolveActiveSummaryPet(viewer, preferMount);
+        if (active == null || !active.isStillHere()) {
+            return;
         }
-        playActionSound(viewer);
-        if (count == 1) {
-            Language.REVOKED.sendMessage(viewer);
-        } else if (count > 1) {
-            sendConfiguredMessage(viewer, "revoked-all", "", Map.of("count", String.valueOf(count)));
+        if (ctx.clickType() != null && ctx.clickType().isRight()) {
+            PetInteractionMenuListener.revoke(viewer, active);
+            playActionSound(viewer);
+            refreshCurrentView(viewer, menuId);
+            return;
         }
-        if (ctx != null && ctx.menu() != null) {
-            final MenuDefinition def = ctx.menu().definition();
-            refreshCurrentView(viewer, def == null ? null : def.key());
+        if (active.getTamingProgress() >= 1) {
+            playClickSound(viewer);
+            final ReturnPage sourcePage = switch (menuId) {
+                case MENU_ID_MOUNTS -> ReturnPage.MOUNTS;
+                case MENU_ID_CATEGORIES -> ReturnPage.CATEGORIES;
+                default -> ReturnPage.PETS;
+            };
+            openInteractionFromMenu(viewer, active, preferMount || active.isMount(), false, sourcePage);
         }
-    }
-
-    void handleManageActive(@NotNull final Player viewer, final boolean preferMounts) {
-        final List<Pet> active = activePetsOf(viewer);
-        if (!active.isEmpty()) {
-            Pet chosen = active.getFirst();
-            if (preferMounts) {
-                for (final Pet p : active) {
-                    if (p.isMount() || p.isMountable()) {
-                        chosen = p;
-                        break;
-                    }
-                }
-            }
-            if (chosen.isStillHere() && chosen.getTamingProgress() >= 1) {
-                playClickSound(viewer);
-                openInteraction(viewer, chosen, preferMounts || chosen.isMount(), false);
-                return;
-            }
-        }
-
-        final List<Pet> pool = preferMounts ? queryMounts(viewer) : queryPets(viewer);
-        if (!pool.isEmpty()) {
-            final Pet first = Pet.getFromId(pool.getFirst().getId());
-            if (first != null) {
-                viewer.closeInventory();
-                first.spawnWithMessage(viewer);
-                playActionSound(viewer);
-                return;
-            }
-        }
-        playDenySound(viewer);
-        sendConfiguredMessage(viewer, "no-pets-available", "");
     }
 
     void handleCarryAction(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
         final Pet pet = resolveSelectedPet(viewer);
-        final PlayerUiState st = stateFor(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
-        if (st.commandMode || !GlobalConfig.getInstance().isCarryable() || !pet.isCarryable()) {
+        if (!GlobalConfig.getInstance().isCarryable() || !pet.isCarryable()) {
             playDenySound(viewer);
             return;
         }
@@ -881,8 +1019,7 @@ public final class PetChestManager implements PetChestBridge {
         final Pet pet = resolveSelectedPet(viewer);
         final PlayerUiState st = stateFor(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
         if (st.commandMode || !GlobalConfig.getInstance().isMountable() || !pet.isMountable()) {
@@ -903,8 +1040,7 @@ public final class PetChestManager implements PetChestBridge {
         final Pet pet = resolveSelectedPet(viewer);
         final PlayerUiState st = stateFor(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
         if (st.commandMode || pet.getInventorySize() <= 0) {
@@ -925,8 +1061,7 @@ public final class PetChestManager implements PetChestBridge {
         final Pet pet = resolveSelectedPet(viewer);
         final PlayerUiState st = stateFor(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
         if (st.commandMode || !hasSignalStick(pet)) {
@@ -941,8 +1076,7 @@ public final class PetChestManager implements PetChestBridge {
     void handleRenameAction(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
         final Pet pet = resolveSelectedPet(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
         if (!GlobalConfig.getInstance().isNameable()) {
@@ -962,11 +1096,10 @@ public final class PetChestManager implements PetChestBridge {
     void handleOpenSkinsAction(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
         final Pet pet = resolveSelectedPet(viewer);
         if (pet == null || !pet.isStillHere()) {
-            closeMenu(viewer, ctx);
-            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            playDenySound(viewer);
             return;
         }
-        if (!pet.hasSkins()) {
+        if (queryAllowedSkins(viewer, pet).isEmpty()) {
             playDenySound(viewer);
             return;
         }
@@ -974,47 +1107,73 @@ public final class PetChestManager implements PetChestBridge {
         openSkins(viewer, pet, 0);
     }
 
-    void handleRevokeSingleAction(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
+    /**
+     * 互动页右下角「收回宠物」逻辑：
+     * <ul>
+     *   <li>出战中且为宠物主人：收回宠物并平滑返回来源列表页；</li>
+     *   <li>出战中且非主人（OP 干预他人宠物）：收回该玩家宠物后直接关闭菜单并提示，绝不允许重召到 OP 名下；</li>
+     *   <li>宠物外部消失时：仅允许主人重新召唤，非主人直接关闭并提示。</li>
+     * </ul>
+     */
+    void handleRevokeAction(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
         final Pet pet = resolveSelectedPet(viewer);
-        if (pet == null || !pet.isStillHere()) {
-            playDenySound(viewer);
-            return;
-        }
-        PetInteractionMenuListener.revoke(viewer, pet);
-        playActionSound(viewer);
-        navigateBackFromInteraction(viewer);
-    }
-
-    void handleTogglePrimary(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
-        final Pet pet = resolveSelectedPet(viewer);
-        final PlayerUiState st = stateFor(viewer);
         if (pet == null) {
             playDenySound(viewer);
+            closeMenu(viewer, ctx);
             return;
         }
+        final PlayerUiState st = stateFor(viewer);
+        final boolean owner = isPetOwner(viewer, pet);
+
         if (pet.isStillHere()) {
-            if (!st.commandMode && GlobalConfig.getInstance().isMountable() && pet.isMountable()) {
-                handleMountAction(viewer, ctx);
-                return;
+            playActionSound(viewer);
+            st.selectedPet = null;
+            st.selectedPetId = null;
+            if (owner) {
+                PetInteractionMenuListener.revoke(viewer, pet);
+                navigateBackFromInteraction(viewer);
+            } else {
+                pet.despawn(PetDespawnReason.REVOKE);
+                closeMenu(viewer, ctx);
+                sendConfiguredMessage(viewer, "op-pet-revoked", "<#F87171>已收回该玩家的宠物。");
             }
-            if (!st.commandMode && GlobalConfig.getInstance().isCarryable() && pet.isCarryable()) {
-                handleCarryAction(viewer, ctx);
-                return;
-            }
-            handleRevokeSingleAction(viewer, ctx);
             return;
         }
-        // 已收回时的兜底：重新召唤
-        closeMenu(viewer, ctx);
-        final Pet template = Pet.getFromId(pet.getId());
-        if (template != null) {
-            template.spawnWithMessage(viewer);
-            playActionSound(viewer);
-        } else {
+
+        // 宠物已不在场：非主人绝不允许重新召唤
+        if (!owner) {
             playDenySound(viewer);
+            closeMenu(viewer, ctx);
+            Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
+            return;
         }
+
+        final String targetId = pet.getId();
+        final Pet template = Pet.getFromId(targetId);
+        if (template == null) {
+            playDenySound(viewer);
+            return;
+        }
+        template.spawnWithMessage(viewer);
+        playActionSound(viewer);
+        FoliaScheduler.runEntityLater(viewer, () -> {
+            if (!viewer.isOnline()) {
+                return;
+            }
+            final Pet respawned = findActivePetByOwnerAndId(viewer.getUniqueId(), targetId);
+            if (respawned != null && respawned.isStillHere()) {
+                st.selectedPet = respawned;
+                st.selectedPetId = respawned.getId();
+                respawned.setLastInteractedWith(viewer);
+            }
+            refreshCurrentViewIfMenu(viewer, MENU_ID_INTERACTION);
+        }, 3L);
     }
 
+    /**
+     * 皮肤页点击穿戴皮肤：
+     * 已穿戴同款皮肤时去重轻提示；切换新皮肤时保持菜单打开并原地刷新 + 延迟 5t 重绑刷新。
+     */
     void handleApplySkin(@NotNull final Player viewer, @Nullable final MenuContext ctx, @NotNull final PetSkin skin) {
         final Pet pet = resolveSelectedPet(viewer);
         if (pet == null || !pet.isStillHere()) {
@@ -1022,16 +1181,41 @@ public final class PetChestManager implements PetChestBridge {
             Language.REVOKED_BEFORE_CHANGES.sendMessage(viewer);
             return;
         }
-        closeMenu(viewer, ctx);
+        final PetSkin activeSkin = pet.getActiveSkin();
+        if (activeSkin != null && activeSkin.getUuid().equals(skin.getUuid())) {
+            playClickSound(viewer);
+            sendConfiguredMessage(viewer, "skin-already-active", "<#9CA3AF>当前已穿戴该外观。");
+            return;
+        }
+        final String petId = pet.getId();
+        final UUID ownerId = pet.getOwner() != null ? pet.getOwner() : viewer.getUniqueId();
         if (skin.apply(pet)) {
             Language.SKIN_APPLIED.sendMessage(viewer);
             playActionSound(viewer);
+            refreshCurrentViewIfMenu(viewer, MENU_ID_SKINS);
+            FoliaScheduler.runEntityLater(viewer, () -> {
+                if (!viewer.isOnline()) {
+                    return;
+                }
+                final Pet respawned = findActivePetByOwnerAndId(ownerId, petId);
+                if (respawned != null && respawned.isStillHere()) {
+                    final PlayerUiState st = stateFor(viewer);
+                    st.selectedPet = respawned;
+                    st.selectedPetId = respawned.getId();
+                }
+                refreshCurrentViewIfMenu(viewer, MENU_ID_SKINS);
+            }, 5L);
         } else {
             Language.SKIN_COULD_NOT_APPLY.sendMessage(viewer);
             playDenySound(viewer);
         }
     }
 
+    /**
+     * 皮肤页「恢复默认外观」：
+     * 有自定义皮肤时立即卸下皮肤恢复默认并原地刷新（不跳回互动页）；
+     * 已是默认外观时仅轻提示。
+     */
     void handleResetSkin(@NotNull final Player viewer, @Nullable final MenuContext ctx) {
         final Pet pet = resolveSelectedPet(viewer);
         if (pet == null || !pet.isStillHere()) {
@@ -1041,16 +1225,62 @@ public final class PetChestManager implements PetChestBridge {
         }
         if (pet.getActiveSkin() == null) {
             playClickSound(viewer);
-            openInteraction(viewer, pet, pet.isMount(), stateFor(viewer).commandMode);
+            sendConfiguredMessage(viewer, "skin-already-default", "");
             return;
         }
-        closeMenu(viewer, ctx);
+        final String petId = pet.getId();
+        final UUID ownerId = pet.getOwner() != null ? pet.getOwner() : viewer.getUniqueId();
         if (pet.resetSkin()) {
             playActionSound(viewer);
             sendConfiguredMessage(viewer, "skin-reset", "");
+            refreshCurrentViewIfMenu(viewer, MENU_ID_SKINS);
+            FoliaScheduler.runEntityLater(viewer, () -> {
+                if (!viewer.isOnline()) {
+                    return;
+                }
+                final Pet respawned = findActivePetByOwnerAndId(ownerId, petId);
+                if (respawned != null && respawned.isStillHere()) {
+                    final PlayerUiState st = stateFor(viewer);
+                    st.selectedPet = respawned;
+                    st.selectedPetId = respawned.getId();
+                }
+                refreshCurrentViewIfMenu(viewer, MENU_ID_SKINS);
+            }, 5L);
         } else {
             playDenySound(viewer);
         }
+    }
+
+    /**
+     * 皮肤页返回伙伴互动页：
+     * 兼容换肤 / 恢复默认后约 2 ticks 实体重生窗口，绝不因短暂 {@code !isStillHere()} 把玩家踢回列表页。
+     */
+    void handleReturnFromSkins(@NotNull final Player viewer) {
+        playClickSound(viewer);
+        final PlayerUiState st = stateFor(viewer);
+        final Pet pet = resolveSelectedPet(viewer);
+        if (pet == null) {
+            navigateBackFromInteraction(viewer);
+            return;
+        }
+        if (pet.isStillHere()) {
+            openInteractionInternal(viewer, pet, st.selectedIsMount || pet.isMount(), st.commandMode, false);
+            return;
+        }
+        final String petId = pet.getId();
+        final UUID ownerId = pet.getOwner() != null ? pet.getOwner() : viewer.getUniqueId();
+        openInteractionInternal(viewer, pet, st.selectedIsMount || pet.isMount(), st.commandMode, true);
+        FoliaScheduler.runEntityLater(viewer, () -> {
+            if (!viewer.isOnline()) {
+                return;
+            }
+            final Pet respawned = findActivePetByOwnerAndId(ownerId, petId);
+            if (respawned != null && respawned.isStillHere()) {
+                st.selectedPet = respawned;
+                st.selectedPetId = respawned.getId();
+            }
+            refreshCurrentViewIfMenu(viewer, MENU_ID_INTERACTION);
+        }, 3L);
     }
 
     void navigateBackFromInteraction(@NotNull final Player viewer) {
@@ -1058,6 +1288,8 @@ public final class PetChestManager implements PetChestBridge {
         final ReturnPage back = st.returnPage;
         if (back == ReturnPage.MOUNTS || (back == null && st.selectedIsMount)) {
             openMounts(viewer, resolveTargetOwner(viewer), 0);
+        } else if (back == ReturnPage.CATEGORIES) {
+            openCategoriesForOwner(viewer, resolveTargetOwner(viewer), st.categoryFilterType, 0);
         } else {
             openPets(viewer, resolveTargetOwner(viewer), resolveFilterCategory(viewer), 0);
         }
@@ -1065,7 +1297,6 @@ public final class PetChestManager implements PetChestBridge {
 
     void handlePrevPage(@NotNull final MenuContext ctx) {
         if (ctx.page() <= 0) {
-            playDenySound(ctx.viewer());
             return;
         }
         playClickSound(ctx.viewer());
@@ -1076,7 +1307,6 @@ public final class PetChestManager implements PetChestBridge {
     void handleNextPage(@NotNull final MenuContext ctx) {
         final int totalPages = ctx.pageCount();
         if (totalPages <= 1 || ctx.page() + 1 >= totalPages) {
-            playDenySound(ctx.viewer());
             return;
         }
         playClickSound(ctx.viewer());
@@ -1105,6 +1335,19 @@ public final class PetChestManager implements PetChestBridge {
         }
     }
 
+    private void refreshCurrentViewIfMenu(@NotNull final Player viewer, @NotNull final String requiredMenuId) {
+        final InventoryHolder holder = viewer.getOpenInventory().getTopInventory().getHolder();
+        if (holder instanceof final MenuView view
+                && !view.isClosed()
+                && view.definition() != null
+                && requiredMenuId.equals(view.definition().key())) {
+            view.refresh();
+            if (this.titleDecorator == null || !this.titleDecorator.isOverlayActive(viewer, requiredMenuId)) {
+                view.refreshTitle();
+            }
+        }
+    }
+
     // ==================== Conditions, Placeholders & Sounds ====================
 
     private boolean evaluateCondition(@Nullable final MenuContext ctx, final String check) {
@@ -1113,26 +1356,29 @@ public final class PetChestManager implements PetChestBridge {
             return false;
         }
         final PlayerUiState st = stateFor(viewer);
+        final Player owner = resolveTargetOwner(viewer);
         final Pet pet = resolveSelectedPet(viewer);
         return switch (check) {
-            case "has_active_pet" -> !activePetsOf(viewer).isEmpty();
-            case "has_active_mount" -> activePetsOf(viewer).stream().anyMatch(p -> p.isMount() || p.isMountable());
+            case "has_active_pet" -> !activePetsOf(owner).isEmpty();
+            case "has_active_mount" -> activePetsOf(owner).stream().anyMatch(p -> p.isMount() || p.isMountable());
             case "has_any_pet" -> !queryPets(viewer).isEmpty();
             case "has_any_mount" -> !queryMounts(viewer).isEmpty();
             case "is_filtered" -> resolveFilterCategory(viewer) != null;
             case "pet_active" -> pet != null && pet.isStillHere();
+            case "pet_inactive" -> pet == null || !pet.isStillHere();
+            case "can_resummon" -> pet != null && !pet.isStillHere() && isPetOwner(viewer, pet);
             case "is_mount" -> pet != null && (pet.isMount() || pet.isMountable());
             case "can_mount" -> !st.commandMode && pet != null && pet.isStillHere()
                     && GlobalConfig.getInstance().isMountable() && pet.isMountable();
             case "is_riding" -> !st.commandMode && pet != null && pet.isStillHere() && pet.hasMount(viewer);
-            case "can_carry" -> !st.commandMode && pet != null && pet.isStillHere()
+            case "can_carry" -> pet != null && pet.isStillHere()
                     && GlobalConfig.getInstance().isCarryable() && pet.isCarryable();
-            case "is_carried" -> !st.commandMode && pet != null && pet.isStillHere()
+            case "is_carried" -> pet != null && pet.isStillHere()
                     && (pet.isCurrentlyCarriedBy(viewer) || pet.isCarriedOnHead());
             case "has_inventory" -> !st.commandMode && pet != null && pet.isStillHere() && pet.getInventorySize() > 0;
             case "has_signal_stick" -> !st.commandMode && pet != null && pet.isStillHere() && hasSignalStick(pet);
             case "can_rename" -> pet != null && pet.isStillHere() && GlobalConfig.getInstance().isNameable();
-            case "has_skins" -> pet != null && pet.isStillHere() && pet.hasSkins();
+            case "has_skins" -> pet != null && pet.isStillHere() && !queryAllowedSkins(viewer, pet).isEmpty();
             case "has_active_skin" -> pet != null && pet.isStillHere() && pet.getActiveSkin() != null;
             case "can_prev_page" -> ctx.page() > 0;
             case "can_next_page" -> {
@@ -1144,21 +1390,18 @@ public final class PetChestManager implements PetChestBridge {
     }
 
     Map<String, String> buildVariables(@NotNull final Player viewer) {
+        return buildVariables(viewer, stateFor(viewer).preferMountSummary);
+    }
+
+    Map<String, String> buildVariables(@NotNull final Player viewer, final boolean preferMountSummary) {
         final PetChestCardSpec spec = this.cardSpec;
         final Player owner = resolveTargetOwner(viewer);
         final Category filter = resolveFilterCategory(viewer);
         final List<Pet> pets = queryPets(viewer);
         final List<Pet> mounts = queryMounts(viewer);
         final List<CategoryEntry> cats = queryCategories(viewer);
-        final List<Pet> active = activePetsOf(viewer);
-        final Pet firstActive = active.isEmpty() ? null : active.getFirst();
-        Pet firstActiveMount = null;
-        for (final Pet p : active) {
-            if (p.isMount() || p.isMountable()) {
-                firstActiveMount = p;
-                break;
-            }
-        }
+        final List<Pet> active = activePetsOf(owner);
+        final Pet summaryPet = resolveActiveSummaryPet(viewer, preferMountSummary);
         final Pet selected = resolveSelectedPet(viewer);
 
         final String allLabel = spec == null ? "全部" : spec.label("all-pets", "全部");
@@ -1172,8 +1415,7 @@ public final class PetChestManager implements PetChestBridge {
         vars.put("mounts_count", String.valueOf(mounts.size()));
         vars.put("categories_count", String.valueOf(cats.size()));
         vars.put("active_count", String.valueOf(active.size()));
-        vars.put("active_pet_name", firstActive == null ? noneLabel : plainPetName(firstActive));
-        vars.put("active_mount_name", firstActiveMount == null ? noneLabel : plainPetName(firstActiveMount));
+        vars.put("active_summary_name", summaryPet == null ? noneLabel : plainPetName(summaryPet));
 
         if (selected != null) {
             vars.put("pet_name", plainPetName(selected));
@@ -1247,21 +1489,12 @@ public final class PetChestManager implements PetChestBridge {
     private void sendConfiguredMessage(@NotNull final Player viewer,
                                        @NotNull final String key,
                                        @NotNull final String fallback) {
-        sendConfiguredMessage(viewer, key, fallback, Collections.emptyMap());
-    }
-
-    private void sendConfiguredMessage(@NotNull final Player viewer,
-                                       @NotNull final String key,
-                                       @NotNull final String fallback,
-                                       @NotNull final Map<String, String> extraVars) {
         final PetChestCardSpec spec = this.cardSpec;
         final String raw = spec == null ? fallback : spec.message(key, fallback);
         if (raw == null || raw.isBlank()) {
             return;
         }
-        final Map<String, String> vars = new LinkedHashMap<>(buildVariables(viewer));
-        vars.putAll(extraVars);
-        final String expanded = PetChestCardSpec.replaceVars(raw, vars);
+        final String expanded = PetChestCardSpec.replaceVars(raw, buildVariables(viewer));
         viewer.sendMessage(PetChestCardSpec.parseRich(expanded));
     }
 
@@ -1383,6 +1616,7 @@ public final class PetChestManager implements PetChestBridge {
         volatile String selectedPetId;
         volatile boolean selectedIsMount;
         volatile boolean commandMode;
+        volatile boolean preferMountSummary;
         volatile ReturnPage returnPage;
     }
 }
