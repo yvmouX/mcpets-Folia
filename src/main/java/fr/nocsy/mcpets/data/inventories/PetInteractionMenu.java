@@ -11,6 +11,7 @@ import org.bukkit.inventory.Inventory;
 
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.config.Language;
@@ -58,6 +59,9 @@ public class PetInteractionMenu {
     }
 
     public void open(final Player p) {
+        if (pet != null && PetChestSupport.openInteraction(p, pet, false, false)) {
+            return;
+        }
         if (pet != null && DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openInteractionMenu(p, pet, false, false);
             return;

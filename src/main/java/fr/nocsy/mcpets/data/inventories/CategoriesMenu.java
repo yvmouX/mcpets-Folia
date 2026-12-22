@@ -14,6 +14,7 @@ import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.utils.PDCTag;
 import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.CategoryType;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.config.Language;
@@ -40,6 +41,9 @@ public class CategoriesMenu {
     }
 
     public static void openFiltered(final Player p, final CategoryType filterType, final int page) {
+        if (PetChestSupport.openCategories(p, filterType, page)) {
+            return;
+        }
         if (DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openCategories(p, filterType, page);
             return;

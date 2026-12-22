@@ -6,6 +6,7 @@ import fr.nocsy.mcpets.commands.mcpets.ArgumentMenu;
 import fr.nocsy.mcpets.commands.tabcompleters.MountsCommandTabCompleter;
 import fr.nocsy.mcpets.data.CategoryType;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.inventories.CategoriesMenu;
@@ -84,7 +85,9 @@ public class MountsCommand implements CCommand {
             return;
         }
 
-        // Default: open categories menu
-        CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+        // Default: open mounts chest menu (or fall back to categories menu)
+        if (!PetChestSupport.openMounts(p, p, 0)) {
+            CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+        }
     }
 }

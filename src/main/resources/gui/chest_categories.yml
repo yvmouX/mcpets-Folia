@@ -1,0 +1,176 @@
+# ==============================================================================
+# MCPets · 宠物分类箱子界面（10 行全屏 · YLib Menu v2 配置驱动）
+# ==============================================================================
+
+version: 2
+id: 'mcpets:categories'
+type: CHEST
+title: '<bold><#F0ABFC>✦ 宠物分类</#F0ABFC></bold> <#6B7280>· ({categories_count})</#6B7280>'
+bedrock-title: '&d✦ 宠物分类 &7({categories_count})'
+hide-player-inventory: true
+
+options:
+  interaction: READ_ONLY
+  click-cooldown-ms: 250
+
+# 6 行上区：Row 0 摘要与翻页/收回 + Rows 1..4 28 格分类列表 + Row 5 留白
+layout:
+  - '`info`.....`prev``next``revoke_active`'
+  - '.CCCCCCC.'
+  - '.CCCCCCC.'
+  - '.CCCCCCC.'
+  - '.CCCCCCC.'
+  - '.........'
+
+# 4 行虚拟下区：Rows 6..8 三大页签 3×3 热区 + Row 9 返回 / 快捷管理 / 关闭
+player-layout:
+  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
+  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
+  - '`tab_pets``tab_pets``tab_pets``tab_mounts``tab_mounts``tab_mounts``tab_cats``tab_cats``tab_cats`'
+  - '`back_menu`.`manage_active``manage_active``manage_active``manage_active``manage_active`.`close`'
+
+extra:
+  ui-overlay:
+    enabled: true
+    shift: -48
+    tile-width: 128
+    tile-advance: 129
+    tiles:
+      tl: 'pt_menu:mcpets/bg_mcpets_categories_tl'
+      tr: 'pt_menu:mcpets/bg_mcpets_categories_tr'
+      bl: 'pt_menu:mcpets/bg_mcpets_categories_bl'
+      br: 'pt_menu:mcpets/bg_mcpets_categories_br'
+  category-card:
+    lore:
+      - ''
+      - '<#9CA3AF>已解锁  </#9CA3AF><#FFD166>{cat_owned}</#FFD166><#6B7280>/{cat_total} 只</#6B7280>'
+      - '<#F0ABFC>▶ 点击查看该分类宠物</#F0ABFC>'
+  empty-hint:
+    material: 'ce:pt_menu:mcpets/ui_empty_list'
+    name: '<#9CA3AF>暂无可用分类</#9CA3AF>'
+    lore:
+      - '<#6B7280>可直接切换下方「我的宠物」浏览全部</#6B7280>'
+    flags: ALL
+
+icons:
+  info:
+    material: 'head:{player}'
+    name: '<bold><#F0ABFC>✦ 宠物分类总览</#F0ABFC></bold>'
+    lore:
+      - '<#9CA3AF>可用分类  </#9CA3AF><#F3F4F6>{categories_count} 个</#F3F4F6> <#6B7280>· 第 {page}/{pages} 页</#6B7280>'
+      - '<#9CA3AF>当前出战  </#9CA3AF><#52E585>{active_pet_name}</#52E585>'
+    flags: ALL
+
+  prev:
+    states:
+      - id: prev_enabled
+        condition:
+          mcpets: can_prev_page
+        material: 'ce:pt_menu:mcpets/ui_btn_prev'
+        name: '<#F8FAFC>◀ 上一页</#F8FAFC>'
+        lore:
+          - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
+        flags: ALL
+      - id: prev_disabled
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>◀ 上一页</#6B7280>'
+        lore:
+          - '<#6B7280>已是第一页</#6B7280>'
+        flags: ALL
+
+  next:
+    states:
+      - id: next_enabled
+        condition:
+          mcpets: can_next_page
+        material: 'ce:pt_menu:mcpets/ui_btn_next'
+        name: '<#F8FAFC>下一页 ▶</#F8FAFC>'
+        lore:
+          - '<#9CA3AF>第 {page}/{pages} 页</#9CA3AF>'
+        flags: ALL
+      - id: next_disabled
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>下一页 ▶</#6B7280>'
+        lore:
+          - '<#6B7280>已是最后一页</#6B7280>'
+        flags: ALL
+
+  revoke_active:
+    states:
+      - id: revoke_ready
+        condition:
+          mcpets: has_active_pet
+        material: 'ce:pt_menu:mcpets/ui_btn_revoke'
+        name: '<#F87171>✕ 收回出战宠物</#F87171>'
+        lore:
+          - '<#9CA3AF>当前出战  </#9CA3AF><#F3F4F6>{active_count} 只</#F3F4F6>'
+          - '<#F87171>▶ 点击全部收回</#F87171>'
+        flags: ALL
+      - id: revoke_none
+        material: 'ce:pt_menu:mcpets/ui_act_disabled'
+        name: '<#6B7280>✕ 暂无出战宠物</#6B7280>'
+        lore:
+          - '<#6B7280>召唤宠物后可一键收回</#6B7280>'
+        flags: ALL
+
+  tab_pets:
+    material: 'ce:pt_menu:mcpets/ui_blank'
+    name: '<#FFD166>✦ 我的宠物</#FFD166>'
+    lore:
+      - '<#9CA3AF>已解锁  </#9CA3AF><#F3F4F6>{pets_count} 只</#F3F4F6>'
+      - '<#9CA3AF>▶ 点击查看全部宠物</#9CA3AF>'
+    flags: ALL
+
+  tab_mounts:
+    material: 'ce:pt_menu:mcpets/ui_blank'
+    name: '<#7DD3FC>✦ 我的坐骑</#7DD3FC>'
+    lore:
+      - '<#9CA3AF>已解锁  </#9CA3AF><#F3F4F6>{mounts_count} 只</#F3F4F6>'
+      - '<#9CA3AF>▶ 点击切换坐骑列表</#9CA3AF>'
+    flags: ALL
+
+  tab_cats:
+    material: 'ce:pt_menu:mcpets/ui_blank'
+    name: '<bold><#F0ABFC>✦ 宠物分类</#F0ABFC></bold>'
+    lore:
+      - '<#52E585>✔ 当前所在页面</#52E585>'
+    flags: ALL
+
+  back_menu:
+    material: 'ce:pt_menu:mcpets/ui_btn_back'
+    name: '<#F8FAFC>◀ 返回上级菜单</#F8FAFC>'
+    lore: []
+    flags: ALL
+    actions:
+      - 'mcpets_back_menu'
+
+  manage_active:
+    states:
+      - id: manage_active_pet
+        condition:
+          mcpets: has_active_pet
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: '<bold><#52E585>✦ 管理出战宠物 · {active_pet_name}</#52E585></bold>'
+        lore:
+          - '<#9CA3AF>▶ 点击打开宠物互动面板</#9CA3AF>'
+        flags: ALL
+      - id: quick_summon_pet
+        condition:
+          mcpets: has_any_pet
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: '<bold><#FFD166>✦ 快速召唤宠物</#FFD166></bold>'
+        lore:
+          - '<#9CA3AF>▶ 点击召唤第一只已解锁宠物</#9CA3AF>'
+        flags: ALL
+      - id: manage_empty
+        material: 'ce:pt_menu:mcpets/ui_blank'
+        name: '<#9CA3AF>暂无可管理宠物</#9CA3AF>'
+        lore:
+          - '<#6B7280>获得宠物后可在此快速召唤与互动</#6B7280>'
+        flags: ALL
+
+  close:
+    material: 'ce:pt_menu:mcpets/ui_blank'
+    name: '<#F87171>关闭菜单</#F87171>'
+    lore: []
+    flags: ALL

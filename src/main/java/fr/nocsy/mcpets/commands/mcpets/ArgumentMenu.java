@@ -3,6 +3,7 @@ package fr.nocsy.mcpets.commands.mcpets;
 import fr.nocsy.mcpets.commands.AArgument;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
@@ -72,6 +73,9 @@ public class ArgumentMenu extends AArgument {
             return;
 
         pet.setOwner(p.getUniqueId());
+        if (PetChestSupport.openInteraction(p, pet, isMount, true)) {
+            return;
+        }
         if (DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openInteractionMenu(p, pet, isMount, true);
             return;

@@ -134,6 +134,29 @@ public class GlobalConfig extends AbstractConfig {
     @Getter
     private int dialogMenuPageSize;
 
+    @Getter
+    private boolean chestMenuEnabled;
+    @Getter
+    private String chestMenuBackCommand;
+    @Getter
+    private String chestMenuClickSound;
+    @Getter
+    private float chestMenuClickSoundVolume;
+    @Getter
+    private float chestMenuClickSoundPitch;
+    @Getter
+    private String chestMenuActionSound;
+    @Getter
+    private float chestMenuActionSoundVolume;
+    @Getter
+    private float chestMenuActionSoundPitch;
+    @Getter
+    private String chestMenuDenySound;
+    @Getter
+    private float chestMenuDenySoundVolume;
+    @Getter
+    private float chestMenuDenySoundPitch;
+
     public static GlobalConfig getInstance() {
         if (instance == null)
             instance = new GlobalConfig();
@@ -252,6 +275,29 @@ public class GlobalConfig extends AbstractConfig {
         if (getConfig().get("DialogMenu.PageSize") == null)
             getConfig().set("DialogMenu.PageSize", 12);
 
+        if (getConfig().get("ChestMenu.Enabled") == null)
+            getConfig().set("ChestMenu.Enabled", true);
+        if (getConfig().get("ChestMenu.BackMenuCommand") == null)
+            getConfig().set("ChestMenu.BackMenuCommand", "trmenu open 图鉴与装扮 {player}");
+        if (getConfig().get("ChestMenu.ClickSound") == null)
+            getConfig().set("ChestMenu.ClickSound", "ui.button.click");
+        if (getConfig().get("ChestMenu.ClickSoundVolume") == null)
+            getConfig().set("ChestMenu.ClickSoundVolume", 0.6);
+        if (getConfig().get("ChestMenu.ClickSoundPitch") == null)
+            getConfig().set("ChestMenu.ClickSoundPitch", 1.15);
+        if (getConfig().get("ChestMenu.ActionSound") == null)
+            getConfig().set("ChestMenu.ActionSound", "entity.experience_orb.pickup");
+        if (getConfig().get("ChestMenu.ActionSoundVolume") == null)
+            getConfig().set("ChestMenu.ActionSoundVolume", 0.5);
+        if (getConfig().get("ChestMenu.ActionSoundPitch") == null)
+            getConfig().set("ChestMenu.ActionSoundPitch", 1.25);
+        if (getConfig().get("ChestMenu.DenySound") == null)
+            getConfig().set("ChestMenu.DenySound", "entity.villager.no");
+        if (getConfig().get("ChestMenu.DenySoundVolume") == null)
+            getConfig().set("ChestMenu.DenySoundVolume", 0.7);
+        if (getConfig().get("ChestMenu.DenySoundPitch") == null)
+            getConfig().set("ChestMenu.DenySoundPitch", 1.0);
+
         save();
         reload();
     }
@@ -335,6 +381,18 @@ public class GlobalConfig extends AbstractConfig {
         dialogMenuEnabled = getConfig().getBoolean("DialogMenu.Enabled", true);
         dialogMenuColumns = Math.clamp(getConfig().getInt("DialogMenu.Columns", 2), 1, 4);
         dialogMenuPageSize = Math.clamp(getConfig().getInt("DialogMenu.PageSize", 12), 4, 36);
+
+        chestMenuEnabled = getConfig().getBoolean("ChestMenu.Enabled", true);
+        chestMenuBackCommand = getConfig().getString("ChestMenu.BackMenuCommand", "trmenu open 图鉴与装扮 {player}");
+        chestMenuClickSound = getConfig().getString("ChestMenu.ClickSound", "ui.button.click");
+        chestMenuClickSoundVolume = (float) getConfig().getDouble("ChestMenu.ClickSoundVolume", 0.6);
+        chestMenuClickSoundPitch = (float) getConfig().getDouble("ChestMenu.ClickSoundPitch", 1.15);
+        chestMenuActionSound = getConfig().getString("ChestMenu.ActionSound", "entity.experience_orb.pickup");
+        chestMenuActionSoundVolume = (float) getConfig().getDouble("ChestMenu.ActionSoundVolume", 0.5);
+        chestMenuActionSoundPitch = (float) getConfig().getDouble("ChestMenu.ActionSoundPitch", 1.25);
+        chestMenuDenySound = getConfig().getString("ChestMenu.DenySound", "entity.villager.no");
+        chestMenuDenySoundVolume = (float) getConfig().getDouble("ChestMenu.DenySoundVolume", 0.7);
+        chestMenuDenySoundPitch = (float) getConfig().getDouble("ChestMenu.DenySoundPitch", 1.0);
     }
 
     public boolean hasBlackListedWorld(String worldName) {

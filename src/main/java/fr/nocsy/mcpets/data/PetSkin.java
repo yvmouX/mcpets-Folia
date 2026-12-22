@@ -3,6 +3,7 @@ package fr.nocsy.mcpets.data;
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.PDCTag;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.dialogs.DialogSupport;
@@ -99,6 +100,9 @@ public class PetSkin {
     public static boolean openInventory(Player p, Pet pet) {
         if (pet == null)
             return false;
+        if (PetChestSupport.openSkins(p, pet, 0)) {
+            return true;
+        }
         if (DialogSupport.shouldUseDialog(p)) {
             return PetDialogManager.openSkinsDialog(p, pet, 0, null);
         }

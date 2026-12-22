@@ -13,6 +13,7 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Category;
 import fr.nocsy.mcpets.data.CategoryType;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import fr.nocsy.mcpets.data.dialogs.PetDialogManager;
 import fr.nocsy.mcpets.data.sql.PlayerData;
@@ -80,9 +81,13 @@ public class MountMenu {
     }
 
     public void open(final Player p) {
+        final Player target = Bukkit.getPlayer(owner);
+        final Player effectiveTarget = target != null ? target : p;
+        if (PetChestSupport.openMounts(p, effectiveTarget, page)) {
+            return;
+        }
         if (DialogSupport.shouldUseDialog(p)) {
-            final Player target = Bukkit.getPlayer(owner);
-            PetDialogManager.openMountMenu(p, target != null ? target : p, page);
+            PetDialogManager.openMountMenu(p, effectiveTarget, page);
             return;
         }
         openChestInventory(p);

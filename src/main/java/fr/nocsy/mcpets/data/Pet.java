@@ -321,12 +321,55 @@ public class Pet {
     }
 
     /**
-     * Set the active skin of the pet and register it
+     * Set the active skin of the pet and register it (passing null clears the active skin)
      */
     public void setActiveSkin(final PetSkin skin) {
         if (owner != null) {
-            activeSkinsMap.computeIfAbsent(owner, k -> new ConcurrentHashMap<>()).put(id, skin);
+            if (skin == null) {
+                final Map<String, PetSkin> ownerPetSkins = activeSkinsMap.get(owner);
+                if (ownerPetSkins != null) {
+                    ownerPetSkins.remove(id);
+                }
+            } else {
+                activeSkinsMap.computeIfAbsent(owner, k -> new ConcurrentHashMap<>()).put(id, skin);
+            }
         }
+    }
+
+    /**
+     * Reset the active skin back to the pet's default MythicMob appearance (Folia region-safe).
+     */
+    public boolean resetSkin() {
+        if (!isStillHere() || getActiveSkin() == null) {
+            return false;
+        }
+        final Pet template = Pet.getFromId(this.id);
+        if (template == null || template.getMythicMobName() == null) {
+            return false;
+        }
+        final Entity petEntity = activeMob.getEntity().getBukkitEntity();
+        setActiveSkin(null);
+        setMythicMobName(template.getMythicMobName());
+
+        FoliaScheduler.runEntity(petEntity, () -> {
+            if (!isStillHere()) return;
+            final Location loc = petEntity.getLocation().clone();
+            final Player ownerPlayer = owner != null ? Bukkit.getPlayer(owner) : null;
+            final boolean hasRider = ownerPlayer != null && hasMount(ownerPlayer);
+
+            despawn(PetDespawnReason.SKIN);
+
+            FoliaScheduler.runRegionLater(loc, () -> {
+                spawn(loc, false);
+                if (hasRider) {
+                    final Player currentOwner = owner != null ? Bukkit.getPlayer(owner) : null;
+                    if (currentOwner != null && currentOwner.isOnline()) {
+                        FoliaScheduler.runEntityLater(currentOwner, () -> setMount(currentOwner), 5L);
+                    }
+                }
+            }, 2L);
+        });
+        return true;
     }
 
     /**

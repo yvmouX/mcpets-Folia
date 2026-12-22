@@ -13,6 +13,7 @@ prefix: '${project.name}'
 depend:
   - MythicMobs
 softdepend:
+  - YLib
   - ModelEngine
   - BetterModel
   - CraftEngine

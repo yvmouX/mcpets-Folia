@@ -37,11 +37,53 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <encoding>UTF-8</encoding>
+                    <propertiesEncoding>UTF-8</propertiesEncoding>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <YLib-Version>${ylib.version}</YLib-Version>
+                            <YLib-Commit>${ylib.commit}</YLib-Commit>
+                            <YLib-Commit-Short>${ylib.commit.short}</YLib-Commit-Short>
+                            <YLib-Branch>${ylib.branch}</YLib-Branch>
+                            <YLib-Patches>${ylib.patches}</YLib-Patches>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
         </plugins>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                    <include>META-INF/ylib-version.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                    <exclude>META-INF/ylib-version.properties</exclude>
+                </excludes>
             </resource>
         </resources>
     </build>
@@ -49,6 +91,11 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <ylib.version>2.0.0</ylib.version>
+        <ylib.branch>main</ylib.branch>
+        <ylib.commit>b7fd00bff78fdd449890f00a398a0a0eb6921f6a</ylib.commit>
+        <ylib.commit.short>b7fd00b</ylib.commit.short>
+        <ylib.patches>0001-menu-virtual-player-inventory</ylib.patches>
     </properties>
     <repositories>
         <repository>
@@ -180,6 +227,21 @@
                     <artifactId>triumph-gui</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <!-- YLib shared runtime Menu v2 -->
+        <dependency>
+            <groupId>com.github.yvmouX</groupId>
+            <artifactId>YLib</artifactId>
+            <version>${ylib.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Unit tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

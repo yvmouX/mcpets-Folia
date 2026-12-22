@@ -2,6 +2,7 @@ package fr.nocsy.mcpets.data.inventories;
 
 import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.dialogs.DialogSupport;
@@ -54,6 +55,9 @@ public class MountInteractionMenu {
     }
 
     public void open(final Player p) {
+        if (pet != null && PetChestSupport.openInteraction(p, pet, true, false)) {
+            return;
+        }
         if (pet != null && DialogSupport.shouldUseDialog(p)) {
             PetDialogManager.openInteractionMenu(p, pet, true, false);
             return;

@@ -23,6 +23,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.Items;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.PPermission;
 import fr.nocsy.mcpets.utils.FoliaScheduler;
 import fr.nocsy.mcpets.utils.Utils;
@@ -205,6 +206,7 @@ public class PetListener implements Listener {
         // Clean up player caches from memory to prevent memory leak
         PlayerData.remove(p.getUniqueId());
         PetInventory.removePlayer(p.getUniqueId());
+        PetChestSupport.clearPlayer(p.getUniqueId());
     }
 
 

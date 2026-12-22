@@ -26,6 +26,7 @@ import io.lumine.mythic.core.skills.CustomComponentRegistry;
 
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.PetSkin;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.sql.Databases;
 import fr.nocsy.mcpets.data.sql.PlayerData;
 import fr.nocsy.mcpets.data.config.PetConfig;
@@ -97,6 +98,10 @@ public class MCPets extends JavaPlugin {
 
         for (final EditorItems item : EditorItems.values()) {
             item.refreshData();
+        }
+
+        if (instance != null && instance.isEnabled()) {
+            PetChestSupport.reload(instance);
         }
     }
 
@@ -181,6 +186,7 @@ public class MCPets extends JavaPlugin {
 
         FoliaScheduler.runGlobal(() -> {
             loadConfigs();
+            PetChestSupport.init(this);
             // PetStats.saveStats() and VelocitySyncManager.init() are scheduled inside
             // loadConfigs() once async DB init completes — see scheduleDbDependentTasks()
 
@@ -201,6 +207,7 @@ public class MCPets extends JavaPlugin {
         // Cancel pending editor conversations before the JAR is unloaded to avoid
         // IllegalStateException (zip file closed) if a listener fires after disable.
         EditorConversation.clearAll();
+        PetChestSupport.shutdown();
 
         if (modeler != null) {
             modeler.unregisterListeners();

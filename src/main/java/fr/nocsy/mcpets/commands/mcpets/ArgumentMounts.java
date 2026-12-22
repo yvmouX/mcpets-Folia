@@ -3,6 +3,7 @@ package fr.nocsy.mcpets.commands.mcpets;
 import fr.nocsy.mcpets.PPermission;
 import fr.nocsy.mcpets.commands.AArgument;
 import fr.nocsy.mcpets.data.CategoryType;
+import fr.nocsy.mcpets.data.chest.PetChestSupport;
 import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.inventories.CategoriesMenu;
@@ -32,7 +33,9 @@ public class ArgumentMounts extends AArgument {
     public void commandEffect() {
         if (args.length == 1) {
             if (sender instanceof Player p) {
-                CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+                if (!PetChestSupport.openMounts(p, p, 0)) {
+                    CategoriesMenu.openFiltered(p, CategoryType.MOUNT);
+                }
             } else {
                 sender.sendMessage("§c参数不足，用法：§e/mcpets mounts <玩家>");
             }
@@ -48,7 +51,9 @@ public class ArgumentMounts extends AArgument {
             }
             FoliaScheduler.runEntity(target, () -> {
                 if (target.isOnline()) {
-                    CategoriesMenu.openFiltered(target, CategoryType.MOUNT);
+                    if (!PetChestSupport.openMounts(target, target, 0)) {
+                        CategoriesMenu.openFiltered(target, CategoryType.MOUNT);
+                    }
                 }
             });
         } else {
