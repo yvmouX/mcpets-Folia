@@ -93,9 +93,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <ylib.version>2.0.0</ylib.version>
         <ylib.branch>main</ylib.branch>
-        <ylib.commit>b7fd00bff78fdd449890f00a398a0a0eb6921f6a</ylib.commit>
-        <ylib.commit.short>b7fd00b</ylib.commit.short>
-        <ylib.patches>0001-menu-virtual-player-inventory</ylib.patches>
+        <ylib.commit>c2683d67ef69867bfdbd3fb6d0acab8cb8b4d299</ylib.commit>
+        <ylib.commit.short>c2683d6</ylib.commit.short>
+        <ylib.patches>none</ylib.patches>
     </properties>
     <repositories>
         <repository>
