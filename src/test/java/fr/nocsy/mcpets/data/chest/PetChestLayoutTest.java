@@ -15,6 +15,7 @@ import fr.nocsy.mcpets.data.dialogs.DialogSupport;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,20 +51,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class PetChestLayoutTest {
 
     private final List<String> capturedWarnings = new ArrayList<>();
+    private Plugin testPlugin;
 
     @BeforeEach
     void registerTestHooks() {
         capturedWarnings.clear();
-        Menus.logger(null, capturedWarnings::add);
-        Menus.registerCondition(null, "mcpets", (plugin, raw) -> ctx -> true);
-        Menus.registerAction(null, "mcpets_back_menu", (plugin, raw) -> ctx -> ActionResult.CONTINUE);
+        testPlugin = fakePlugin();
+        Menus.logger(testPlugin, capturedWarnings::add);
+        Menus.registerCondition(testPlugin, "mcpets", (plugin, raw) -> ctx -> true);
+        Menus.registerAction(testPlugin, "mcpets_back_menu", (plugin, raw) -> ctx -> ActionResult.CONTINUE);
     }
 
     @AfterEach
     void cleanupTestHooks() {
-        Menus.logger(null, null);
-        Menus.registerCondition(null, "mcpets", null);
-        Menus.registerAction(null, "mcpets_back_menu", null);
+        Menus.logger(testPlugin, null);
+        Menus.registerCondition(testPlugin, "mcpets", null);
+        Menus.registerAction(testPlugin, "mcpets_back_menu", null);
+        testPlugin = null;
     }
 
     @Test
@@ -253,6 +257,51 @@ final class PetChestLayoutTest {
         assertFalse(manager.openCategories(bedrockDummy, null, 0), "Bedrock openCategories must return false for fallback");
     }
 
+    private static Plugin fakePlugin() {
+        return (Plugin) Proxy.newProxyInstance(
+                Plugin.class.getClassLoader(),
+                new Class<?>[]{Plugin.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getName" -> "MCPets";
+                    case "isEnabled" -> true;
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    case "toString" -> "FakePlugin(MCPets)";
+                    default -> {
+                        final Class<?> rt = method.getReturnType();
+                        if (!rt.isPrimitive()) {
+                            yield null;
+                        }
+                        if (rt == boolean.class) {
+                            yield false;
+                        }
+                        if (rt == int.class) {
+                            yield 0;
+                        }
+                        if (rt == long.class) {
+                            yield 0L;
+                        }
+                        if (rt == double.class) {
+                            yield 0D;
+                        }
+                        if (rt == float.class) {
+                            yield 0F;
+                        }
+                        if (rt == short.class) {
+                            yield (short) 0;
+                        }
+                        if (rt == byte.class) {
+                            yield (byte) 0;
+                        }
+                        if (rt == char.class) {
+                            yield '\0';
+                        }
+                        yield null;
+                    }
+                }
+        );
+    }
+
     private static Player fakePlayer(final UUID uuid) {
         return (Player) Proxy.newProxyInstance(
                 Player.class.getClassLoader(),
@@ -354,7 +403,7 @@ final class PetChestLayoutTest {
         final var parsedBottom = MenuLayouts.parse(bottomRows.toArray(new String[0]), 9);
         assertEquals(36, parsedBottom.size(), resourcePath + " player-layout must resolve to 36 slots");
 
-        final YamlMenuSpec spec = YamlMenuLoader.parse(null, template.menuId(), yaml);
+        final YamlMenuSpec spec = YamlMenuLoader.parse(testPlugin, template.menuId(), yaml);
         assertEquals(template.menuId(), spec.id());
         assertTrue(spec.hidePlayerInventory());
 
@@ -368,14 +417,14 @@ final class PetChestLayoutTest {
                     "Overlay tile mismatch for " + quad + " in " + resourcePath);
         }
 
-        // 4. 完整模拟 YLib @MenuConfig 混合合并加载并断言零告警
+        // 4. 完整模拟 YLib @MenuConfig 混合合并加载并断言零告警（使用非 null Plugin 确保 MenuLog.sink 真实生效）
         final MenuBuilder hybridBuilder = new MenuBuilder();
         template.declare(hybridBuilder);
         final MenuConfig readOnlyConfig = readOnlyMenuConfig(resourcePath, 2);
         final List<String[]> layoutPages = MenuConfigLoader.prepareHybrid(
-                null, hybridBuilder, yaml, resourcePath, template);
+                testPlugin, hybridBuilder, yaml, resourcePath, template);
         final MenuDefinition hybridDef = hybridBuilder.build(template, readOnlyConfig, layoutPages);
-        MenuConfigLoader.readItems(null, hybridDef, yaml, readOnlyConfig);
+        MenuConfigLoader.readItems(testPlugin, hybridDef, yaml, readOnlyConfig);
 
         assertEquals(List.of(), hybridDef.warnings(),
                 resourcePath + " hybrid definition warnings must be empty");
